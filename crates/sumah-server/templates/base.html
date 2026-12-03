@@ -2,50 +2,68 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{% block title %}{{ shell.store_name }}{% endblock %}</title>
 <meta name="description" content="{{ shell.tagline }}">
+<meta name="theme-color" content="#EEF0F3">
 <link rel="stylesheet" href="/static/store.css?v={{ shell.v }}">
 <style>:root{ {{ shell.theme_css|safe }} }</style>
 </head>
 <body class="{{ shell.font_class }}" data-currency="{{ shell.currency }}">
-{% if let Some(text) = shell.announcement %}<div class="announce">{{ text }}</div>{% endif %}
+{% if let Some(text) = shell.announcement %}<div class="announce"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#tag"/></svg><span>{{ text }}</span></div>{% endif %}
 <header class="top">
   <div class="wrap top-row">
-    <a class="brand" href="/">{% if let Some(logo) = shell.logo %}<img src="{{ logo }}" alt="{{ shell.store_name }}" height="40">{% else %}<span>{{ shell.store_name }}</span>{% endif %}</a>
-    <nav class="nav"><a href="/">الرئيسية</a><a href="/products">المنتجات</a></nav>
-    <form class="search" action="/products" role="search"><input name="q" type="search" placeholder="ابحث عن منتج" aria-label="بحث"></form>
-    <button class="cart-btn" type="button" data-cart-open aria-label="السلة">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 20.5h.01M17 20.5h.01"/></svg>
+    <a class="brand" href="/">{% if let Some(logo) = shell.logo %}<img src="{{ logo }}" alt="{{ shell.store_name }}" height="36">{% else %}<span class="brand-mark"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#bag"/></svg></span><span>{{ shell.store_name }}</span>{% endif %}</a>
+    <nav class="nav" aria-label="الأقسام الرئيسية">
+      <a href="/" data-nav="/"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#home"/></svg>الرئيسية</a>
+      <a href="/products" data-nav="/products"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#grid"/></svg>المنتجات</a>
+    </nav>
+    <form class="search" action="/products" role="search">
+      <svg class="i" aria-hidden="true"><use href="/static/icons.svg#search"/></svg>
+      <input name="q" type="search" placeholder="ابحث عن منتج…" aria-label="بحث" data-search>
+      <button type="submit" class="search-go">بحث</button>
+    </form>
+    <button class="round-btn cart-btn" type="button" data-cart-open aria-label="السلة">
+      <svg class="i" aria-hidden="true"><use href="/static/icons.svg#bag"/></svg>
       <span class="badge" data-cart-count hidden>0</span>
     </button>
   </div>
 </header>
-<main>{% block content %}{% endblock %}</main>
+<main class="page">{% block content %}{% endblock %}</main>
 <footer class="foot">
-  <div class="wrap foot-grid">
-    <div><strong>{{ shell.store_name }}</strong><p>{{ shell.description }}</p></div>
-    <div>
-      {% if !shell.address.is_empty() %}<p>{{ shell.address }}</p>{% endif %}
-      {% if !shell.phone.is_empty() %}<p dir="ltr">{{ shell.phone }}</p>{% endif %}
-      {% if let Some(wa) = shell.whatsapp %}<p><a href="{{ wa }}" rel="noopener">واتساب</a></p>{% endif %}
+  <div class="wrap">
+    <div class="foot-card">
+      <div class="foot-brand"><strong>{{ shell.store_name }}</strong><p>{{ shell.description }}</p></div>
+      <ul class="foot-list">
+        {% if !shell.address.is_empty() %}<li><svg class="i" aria-hidden="true"><use href="/static/icons.svg#pin"/></svg>{{ shell.address }}</li>{% endif %}
+        {% if !shell.phone.is_empty() %}<li><svg class="i" aria-hidden="true"><use href="/static/icons.svg#phone"/></svg><span dir="ltr">{{ shell.phone }}</span></li>{% endif %}
+        {% if let Some(wa) = shell.whatsapp %}<li><svg class="i" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg><a href="{{ wa }}" rel="noopener">راسلنا على واتساب</a></li>{% endif %}
+      </ul>
+      <div class="foot-social">
+        {% if !shell.instagram.is_empty() %}<a class="pill" href="{{ shell.instagram }}" rel="noopener">Instagram</a>{% endif %}
+        {% if !shell.facebook.is_empty() %}<a class="pill" href="{{ shell.facebook }}" rel="noopener">Facebook</a>{% endif %}
+        {% if !shell.tiktok.is_empty() %}<a class="pill" href="{{ shell.tiktok }}" rel="noopener">TikTok</a>{% endif %}
+      </div>
     </div>
-    <div class="socials">
-      {% if !shell.instagram.is_empty() %}<a href="{{ shell.instagram }}" rel="noopener">Instagram</a>{% endif %}
-      {% if !shell.facebook.is_empty() %}<a href="{{ shell.facebook }}" rel="noopener">Facebook</a>{% endif %}
-      {% if !shell.tiktok.is_empty() %}<a href="{{ shell.tiktok }}" rel="noopener">TikTok</a>{% endif %}
-    </div>
+    <p class="foot-note">© {{ shell.year }} {{ shell.store_name }} · الدفع عند الاستلام · يعمل بواسطة <strong>سُمعة</strong></p>
   </div>
-  <div class="wrap small">© {{ shell.year }} {{ shell.store_name }} · يعمل بواسطة سُمعة</div>
 </footer>
+<nav class="mnav" aria-label="تنقل سريع">
+  <a href="/" data-nav="/"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#home"/></svg><span>الرئيسية</span></a>
+  <a href="/products" data-nav="/products"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#grid"/></svg><span>المنتجات</span></a>
+  <button type="button" class="mnav-main" data-cart-open aria-label="السلة"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#bag"/></svg><span class="badge" data-cart-count hidden>0</span></button>
+  <button type="button" data-search-focus><svg class="i" aria-hidden="true"><use href="/static/icons.svg#search"/></svg><span>بحث</span></button>
+  <a href="/checkout" data-nav="/checkout"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#cash"/></svg><span>الطلب</span></a>
+</nav>
 <div class="drawer" data-cart hidden>
   <div class="drawer-backdrop" data-cart-close></div>
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="سلة التسوق">
-    <div class="drawer-head"><h2>سلة التسوق</h2><button type="button" class="icon-btn" data-cart-close aria-label="إغلاق">✕</button></div>
+    <div class="drawer-head"><h2>سلة التسوق</h2><button type="button" class="round-btn" data-cart-close aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#close"/></svg></button></div>
     <div class="drawer-body" data-cart-lines><p class="muted">السلة فارغة.</p></div>
     <div class="drawer-foot">
       <div class="row"><span>المجموع</span><strong data-cart-subtotal>—</strong></div>
-      {% if shell.accepting_orders %}<a class="btn btn-primary btn-block" href="/checkout">إتمام الطلب</a>{% else %}<p class="notice">المتجر لا يستقبل طلبات حالياً.</p>{% endif %}
+      {% if shell.accepting_orders %}<a class="btn btn-primary btn-block btn-lg" href="/checkout">إتمام الطلب<svg class="i" aria-hidden="true"><use href="/static/icons.svg#arrow"/></svg></a>{% else %}<p class="callout">المتجر لا يستقبل طلبات حالياً.</p>{% endif %}
+      <p class="muted small center">الدفع نقداً عند الاستلام</p>
     </div>
   </aside>
 </div>

@@ -2,14 +2,25 @@
 {% block title %}تتبع الطلب #{{ number }} — {{ shell.store_name }}{% endblock %}
 {% block content %}
 <section class="wrap block narrow">
-  <div class="panel">
-    <h1 class="page-title">طلب رقم #{{ number }}</h1>
-    <p class="status-now">الحالة: <strong>{{ status_label }}</strong></p>
-    {% if let Some(t) = terminal %}<p class="notice">هذا الطلب {{ t }}.</p>{% else %}
-    <ol class="steps">{% for (label, done, date) in steps %}<li class="{% if *done %}done{% endif %}"><span class="dot"></span><span>{{ label }}</span><small>{{ date }}</small></li>{% endfor %}</ol>{% endif %}
-    <ul class="lines">{% for (name, qty) in lines %}<li><span>{{ name }}</span><span>× {{ qty }}</span></li>{% endfor %}</ul>
-    <div class="row total"><span>المبلغ عند الاستلام</span><strong>{{ total }}</strong></div>
-    <p class="muted small">احتفظ بهذا الرابط لمتابعة طلبك.</p>
+  <div class="panel track">
+    <div class="track-head">
+      <span class="track-icon{% if terminal.is_some() %} bad{% endif %}"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#{% if terminal.is_some() %}x-circle{% else %}truck{% endif %}"/></svg></span>
+      <div><span class="track-state{% if terminal.is_some() %} bad{% endif %}">{{ status_label }}</span><h1>{{ headline }}</h1><p class="muted">طلب رقم #{{ number }}</p></div>
+    </div>
+    {% if terminal.is_none() %}
+    <ol class="tracker" style="--p:{{ progress }}">
+      {% for (label, done, date, icon, current) in steps %}<li class="{% if *done %}done{% endif %}{% if *current %} current{% endif %}"><span class="node"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#{{ icon }}"/></svg></span><span class="step-label">{{ label }}</span><small>{{ date }}</small></li>{% endfor %}
+    </ol>
+    {% endif %}
+    <dl class="meta">
+      <div><dt>المحافظة</dt><dd>{{ governorate }}</dd></div>
+      <div><dt>تاريخ الطلب</dt><dd>{{ created }}</dd></div>
+      <div><dt>طريقة الدفع</dt><dd>عند الاستلام</dd></div>
+      <div><dt>المبلغ المطلوب</dt><dd><strong>{{ total }}</strong></dd></div>
+    </dl>
+    <h2 class="sub">المنتجات</h2>
+    <ul class="lines">{% for (name, qty) in lines %}<li><span>{{ name }}</span><span class="pill">× {{ qty }}</span></li>{% endfor %}</ul>
+    <p class="callout"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#info"/></svg><span>احتفظ بهذا الرابط لمتابعة طلبك في أي وقت.</span></p>
   </div>
 </section>
 {% endblock %}

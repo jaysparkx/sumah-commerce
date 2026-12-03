@@ -2,10 +2,14 @@
 {% block title %}{{ heading }} — {{ shell.store_name }}{% endblock %}
 {% block content %}
 <section class="wrap block">
-  <h1 class="page-title">{{ heading }}</h1>
-  <div class="chips"><a class="chip{% if active == "/products" %} on{% endif %}" href="/products">الكل</a>{% for cat in categories %}<a class="chip{% if active == cat.href %} on{% endif %}" href="{{ cat.href }}">{{ cat.name }}</a>{% endfor %}</div>
-  <form class="toolbar" method="get"><input type="search" name="q" value="{{ q }}" placeholder="ابحث في المنتجات">
-    <select name="sort" data-autosubmit><option value="">الأحدث</option><option value="price_asc"{% if sort == "price_asc" %} selected{% endif %}>السعر: من الأقل</option><option value="price_desc"{% if sort == "price_desc" %} selected{% endif %}>السعر: من الأعلى</option></select></form>
-  {% if items.is_empty() %}<p class="empty">لا توجد منتجات مطابقة.</p>{% else %}<div class="grid">{% for c in items %}{% include "_card.html" %}{% endfor %}</div>{% endif %}
+  <div class="page-head">
+    <div><h1 class="page-title">{{ heading }}</h1><p class="muted">{{ items.len() }} منتج</p></div>
+    <form class="toolbar" method="get">
+      <label class="field-pill"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#search"/></svg><input type="search" name="q" value="{{ q }}" placeholder="ابحث في المنتجات" aria-label="بحث"></label>
+      <select name="sort" data-autosubmit aria-label="الترتيب"><option value="">الأحدث</option><option value="price_asc"{% if sort == "price_asc" %} selected{% endif %}>السعر: من الأقل</option><option value="price_desc"{% if sort == "price_desc" %} selected{% endif %}>السعر: من الأعلى</option></select>
+    </form>
+  </div>
+  <div class="tabs" role="list"><a role="listitem" class="tab{% if active == "/products" %} on{% endif %}" href="/products">الكل</a>{% for cat in categories %}<a role="listitem" class="tab{% if active == cat.href %} on{% endif %}" href="{{ cat.href }}">{{ cat.name }}</a>{% endfor %}</div>
+  {% if items.is_empty() %}<div class="empty"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#search"/></svg><p>لا توجد منتجات مطابقة.</p><a class="pill" href="/products">عرض كل المنتجات</a></div>{% else %}<div class="grid">{% for c in items %}{% include "_card.html" %}{% endfor %}</div>{% endif %}
 </section>
 {% endblock %}

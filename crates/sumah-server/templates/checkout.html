@@ -4,18 +4,22 @@
 <section class="wrap block checkout" data-checkout>
   <form class="panel" data-checkout-form novalidate>
     <h1 class="page-title">إتمام الطلب</h1>
-    <label>الاسم الكامل<input name="customerName" required maxlength="120" autocomplete="name"></label>
-    <label>رقم الهاتف<input name="phone" required inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX" autocomplete="tel"></label>
-    <label>المحافظة<select name="governorate" required><option value="">اختر المحافظة</option>{% for g in governorates %}<option>{{ g }}</option>{% endfor %}</select></label>
-    <label>العنوان بالتفصيل<textarea name="address" required maxlength="400" rows="3" placeholder="المنطقة، أقرب نقطة دالة، رقم الدار"></textarea></label>
-    <label>ملاحظات (اختياري)<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+    <p class="muted">لن تدفع شيئاً الآن — تدفع نقداً عند استلام الطلب.</p>
+    <div class="form-grid">
+      <label>الاسم الكامل<input name="customerName" required maxlength="120" autocomplete="name"></label>
+      <label>رقم الهاتف<input name="phone" required inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX" autocomplete="tel"></label>
+      <label>المحافظة<select name="governorate" required><option value="">اختر المحافظة</option>{% for g in governorates %}<option>{{ g }}</option>{% endfor %}</select></label>
+      <label class="span-2">العنوان بالتفصيل<textarea name="address" required maxlength="400" rows="3" placeholder="المنطقة، أقرب نقطة دالة، رقم الدار"></textarea></label>
+      <label class="span-2">ملاحظات (اختياري)<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+    </div>
+    <div class="callout"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#info"/></svg><span>سنتصل بك لتأكيد الطلب قبل التجهيز، ويمكنك متابعة حالته من رابط التتبع.</span></div>
     <p class="form-error" data-error role="alert" hidden></p>
     <button class="btn btn-primary btn-lg btn-block" type="submit" data-submit {% if !shell.accepting_orders %}disabled{% endif %}>تأكيد الطلب — الدفع عند الاستلام</button>
   </form>
   <aside class="panel summary">
     <h2>ملخص الطلب</h2>
     <div data-summary-lines><p class="muted">جارٍ التحميل…</p></div>
-    <div class="promo"><input data-promo placeholder="رمز الخصم" aria-label="رمز الخصم" dir="ltr"><button type="button" class="btn btn-light" data-promo-apply>تطبيق</button></div>
+    <div class="promo"><input data-promo placeholder="رمز الخصم" aria-label="رمز الخصم" dir="ltr"><button type="button" class="btn btn-ghost" data-promo-apply>تطبيق</button></div>
     <p class="small" data-promo-msg></p>
     <div class="row"><span>المجموع</span><span data-sum-subtotal>—</span></div>
     <div class="row"><span>الخصم</span><span data-sum-discount>—</span></div>

@@ -1,28 +1,34 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} — {{ shell.store_name }}{% endblock %}
 {% block content %}
-<section class="wrap block product">
-  <div class="gallery" data-gallery>
-    <div class="gallery-main">{% if let Some(first) = images.first() %}<img src="{{ first }}" alt="{{ title }}" data-gallery-main>{% else %}<span class="ph"></span>{% endif %}</div>
-    {% if images.len() > 1 %}<div class="thumbs">{% for img in images %}<button type="button" data-thumb="{{ img }}" aria-label="صورة {{ loop.index }}"><img src="{{ img }}" alt="" loading="lazy"></button>{% endfor %}</div>{% endif %}
-  </div>
-  <div class="buy">
-    {% if let Some(cat) = category %}<a class="crumb" href="{{ cat.href }}">{{ cat.name }}</a>{% endif %}
-    <h1>{{ title }}</h1>
-    <p class="price big"><span data-price>{{ price }}</span> <s data-compare>{% if let Some(old) = compare %}{{ old }}{% endif %}</s></p>
-    <form class="buy-form" data-product>
-      {% for (name, values) in options %}
-      {% let group = loop.index0 %}
-      <fieldset class="opt"><legend>{{ name }}</legend><div class="opt-values">{% for value in values %}<label><input type="radio" name="opt{{ group }}" value="{{ value }}"{% if loop.first %} checked{% endif %}><span>{{ value }}</span></label>{% endfor %}</div></fieldset>
-      {% endfor %}
-      <div class="qty-row"><div class="qty"><button type="button" data-qty="-1" aria-label="أقل">−</button><input type="number" name="qty" value="1" min="1" max="100" inputmode="numeric" aria-label="الكمية"><button type="button" data-qty="1" aria-label="أكثر">+</button></div>
-      <span class="stock" data-stock></span></div>
-      <button class="btn btn-primary btn-lg btn-block" type="submit" data-add {% if !shell.accepting_orders %}disabled{% endif %}>أضف إلى السلة</button>
-      <p class="muted small">الدفع نقداً عند الاستلام · توصيل لجميع المحافظات</p>
-    </form>
-    {% if !description.is_empty() %}<div class="prose"><h2>الوصف</h2><p>{{ description }}</p></div>{% endif %}
+<section class="wrap block">
+  <nav class="crumbs" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span>/</span><a href="/products">المنتجات</a>{% if let Some(cat) = category %}<span>/</span><a href="{{ cat.href }}">{{ cat.name }}</a>{% endif %}</nav>
+  <div class="product">
+    <div class="gallery panel" data-gallery>
+      <div class="gallery-main">{% if let Some(first) = images.first() %}<img src="{{ first }}" alt="{{ title }}" data-gallery-main>{% else %}<span class="ph"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#box"/></svg></span>{% endif %}</div>
+      {% if images.len() > 1 %}<div class="thumbs">{% for img in images %}<button type="button" data-thumb="{{ img }}" aria-label="صورة {{ loop.index }}"><img src="{{ img }}" alt="" loading="lazy"></button>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="buy panel">
+      {% if let Some(cat) = category %}<a class="pill pill-soft" href="{{ cat.href }}">{{ cat.name }}</a>{% endif %}
+      <h1>{{ title }}</h1>
+      <p class="price big"><span data-price>{{ price }}</span> <s data-compare>{% if let Some(old) = compare %}{{ old }}{% endif %}</s></p>
+      <form class="buy-form" data-product>
+        {% for (name, values) in options %}
+        {% let group = loop.index0 %}
+        <fieldset class="opt"><legend>{{ name }}</legend><div class="opt-values">{% for value in values %}<label><input type="radio" name="opt{{ group }}" value="{{ value }}"{% if loop.first %} checked{% endif %}><span>{{ value }}</span></label>{% endfor %}</div></fieldset>
+        {% endfor %}
+        <div class="qty-row"><div class="qty"><button type="button" data-qty="1" aria-label="أكثر"><svg class="i"><use href="/static/icons.svg#plus"/></svg></button><input type="number" name="qty" value="1" min="1" max="100" inputmode="numeric" aria-label="الكمية"><button type="button" data-qty="-1" aria-label="أقل"><svg class="i"><use href="/static/icons.svg#minus"/></svg></button></div>
+        <span class="stock" data-stock></span></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" data-add {% if !shell.accepting_orders %}disabled{% endif %}><svg class="i" aria-hidden="true"><use href="/static/icons.svg#bag"/></svg>أضف إلى السلة</button>
+      </form>
+      <ul class="perks">
+        <li><span class="feature-icon tone-0"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#cash"/></svg></span>الدفع نقداً عند الاستلام</li>
+        <li><span class="feature-icon tone-1"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#truck"/></svg></span>توصيل لجميع المحافظات</li>
+      </ul>
+      {% if !description.is_empty() %}<div class="prose"><h2>الوصف</h2><p>{{ description }}</p></div>{% endif %}
+    </div>
   </div>
 </section>
-{% if !related.is_empty() %}<section class="wrap block"><h2 class="block-title">منتجات مشابهة</h2><div class="grid">{% for c in related %}{% include "_card.html" %}{% endfor %}</div></section>{% endif %}
+{% if !related.is_empty() %}<section class="wrap block"><div class="block-head"><h2 class="block-title">منتجات مشابهة</h2></div><div class="grid">{% for c in related %}{% include "_card.html" %}{% endfor %}</div></section>{% endif %}
 <script type="application/json" id="product-data">{{ data_json|safe }}</script>
 {% endblock %}

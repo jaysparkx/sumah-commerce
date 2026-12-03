@@ -285,6 +285,19 @@
     }
   });
 
+  // Current-page highlight for header and mobile nav, and the mobile search shortcut.
+  const here = location.pathname.startsWith("/c/") || location.pathname.startsWith("/p/") ? "/products" : location.pathname;
+  $$("[data-nav]").forEach((a) => a.dataset.nav === here && a.setAttribute("aria-current", "page"));
+  $$("[data-search-focus]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const input = $("[data-search]");
+      if (!input || getComputedStyle(input.closest("form")).display === "none") location.href = "/products";
+      else {
+        input.scrollIntoView({ block: "center" });
+        input.focus();
+      }
+    }),
+  );
   $$("[data-autosubmit]").forEach((el) => el.addEventListener("change", () => el.form.submit()));
   renderCount();
 })();

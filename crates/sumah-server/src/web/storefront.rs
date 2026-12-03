@@ -522,8 +522,14 @@ struct TrackPage {
     shell: Shell,
     number: i64,
     status_label: String,
-    steps: Vec<(String, bool, String)>,
+    /// (label, reached, date, icon, is_current)
+    steps: Vec<(String, bool, String, &'static str, bool)>,
     terminal: Option<String>,
+    headline: String,
+    /// Fraction of the tracker line that is filled (0–1), as a CSS number.
+    progress: String,
+    governorate: String,
+    created: String,
     lines: Vec<(String, i64)>,
     total: String,
 }
@@ -558,6 +564,8 @@ pub async fn track(State(state): State<AppState>, Tenant(store): Tenant, Path(pu
                 s.label_ar().to_string(),
                 position.is_some_and(|p| i <= p),
                 reached(*s).unwrap_or_default(),
+                ["clock", "check", "box", "ready", "truck", "flag"][i],
+                position == Some(i),
             )
         })
         .collect();
@@ -585,6 +593,20 @@ pub async fn track(State(state): State<AppState>, Tenant(store): Tenant, Path(pu
         status_label: status.label_ar().to_string(),
         steps,
         terminal: position.is_none().then(|| status.label_ar().to_string()),
+        headline: match status {
+            OrderStatus::Pending => "استلمنا طلبك — بانتظار التأكيد",
+            OrderStatus::Confirmed => "تم تأكيد طلبك",
+            OrderStatus::Preparing => "نجهّز طلبك الآن",
+            OrderStatus::Ready => "طلبك جاهز للتسليم للمندوب",
+            OrderStatus::OutForDelivery => "طلبك في الطريق إليك",
+            OrderStatus::Delivered => "تم تسليم طلبك",
+            OrderStatus::Cancelled | OrderStatus::Rejected => "تم إلغاء هذا الطلب",
+            OrderStatus::Returned => "تم إرجاع هذا الطلب",
+        }
+        .to_string(),
+        progress: format!("{:.2}", position.unwrap_or(0) as f32 / 5.0),
+        governorate: data["governorate"].as_str().unwrap_or_default().to_string(),
+        created: data["createdAt"].as_str().unwrap_or_default().chars().take(10).collect(),
         lines,
         total: money(data["total"].as_i64().unwrap_or(0), &store),
     }))

@@ -8,51 +8,74 @@
 <link rel="stylesheet" href="/static/store.css?v={{ v }}">
 </head>
 <body class="font-tajawal platform">
-<header class="top"><div class="wrap top-row">
-  <a class="brand" href="/"><img src="/static/brand/logo-light.png" alt="سُمعة" height="40"></a>
-  <nav class="nav"><a href="#features">المزايا</a>{% if !stores.is_empty() %}<a href="#demo">جرّب المتاجر</a>{% endif %}{% if open_signup %}<a href="#start">ابدأ متجرك</a>{% endif %}</nav>
-</div></header>
-<main>
-<section class="hero p-hero"><div class="wrap hero-grid">
-  <div class="hero-text">
-    <h1>متجرك الإلكتروني جاهز خلال دقائق</h1>
-    <p>واجهة متجر عربية سريعة، طلبات بالدفع عند الاستلام، مخزون وتوصيل لكل المحافظات، وتقارير أرباح دقيقة — في منصة واحدة.</p>
-    <div class="actions">{% if open_signup %}<a class="btn btn-primary btn-lg" href="#start">أنشئ متجرك</a>{% endif %}{% if !stores.is_empty() %}<a class="btn btn-light btn-lg" href="#demo">شاهد متجراً تجريبياً</a>{% endif %}</div>
-  </div>
-  <div class="hero-img p-shield"><img src="/static/brand/shield.png" alt="" width="260"></div>
-</div></section>
-<section class="wrap block" id="features"><div class="features">
-  <div class="feature"><span class="feature-icon" data-icon="cash"></span><div><strong>الدفع عند الاستلام</strong><p>طلبات مؤكدة بحجز المخزون فوراً.</p></div></div>
-  <div class="feature"><span class="feature-icon" data-icon="truck"></span><div><strong>توصيل حسب المحافظة</strong><p>أجور توصيل لكل محافظة ورسائل واتساب جاهزة للمندوب.</p></div></div>
-  <div class="feature"><span class="feature-icon" data-icon="star"></span><div><strong>محرر واجهة المتجر</strong><p>رتّب أقسام الصفحة الرئيسية وانشرها بضغطة.</p></div></div>
-  <div class="feature"><span class="feature-icon" data-icon="shield"></span><div><strong>أرباح حقيقية</strong><p>تكلفة البضاعة والتوصيل والمصاريف في تقرير واحد.</p></div></div>
-</div></section>
-{% if !stores.is_empty() %}
-<section class="wrap block" id="demo"><h2 class="block-title">متاجر تجريبية</h2>
-  <div class="demo-stores">{% for s in stores %}<div class="panel demo-store"><strong>{{ s.name }}</strong><p class="muted">{{ s.tagline }}</p>
-    <div class="actions"><a class="btn btn-light" href="{{ s.url }}">زيارة المتجر</a>{% if let Some(d) = s.demo_url %}<a class="btn btn-primary" href="{{ d }}">دخول لوحة التحكم التجريبية</a>{% endif %}</div></div>{% endfor %}</div>
-</section>{% endif %}
-{% if open_signup %}
-<section class="wrap block narrow" id="start"><form class="panel" data-signup novalidate>
-  <h2 class="page-title">ابدأ متجرك الآن</h2>
-  <label>اسم المتجر<input name="storeName" required maxlength="120"></label>
-  <label>رابط المتجر<span class="slug-field" dir="ltr"><input name="slug" required pattern="[a-z0-9-]{3,48}" placeholder="mystore"><span>.{{ store_domain }}{{ port_suffix }}</span></span></label>
-  <label>العملة<select name="currency"><option value="IQD">دينار عراقي</option><option value="USD">دولار أمريكي</option></select></label>
-  <label>اسمك<input name="ownerName" required maxlength="120"></label>
-  <label>اسم المستخدم<input name="username" required dir="ltr" autocomplete="username"></label>
-  <label>كلمة المرور<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-  <p class="form-error" data-error role="alert" hidden></p>
-  <button class="btn btn-primary btn-lg btn-block" type="submit">إنشاء المتجر</button>
-</form></section>{% endif %}
-{% if core_login %}
-<section class="wrap block narrow"><form class="panel" data-portal-login novalidate>
-  <h2 class="page-title">دخول التجار</h2>
-  <label>اسم المستخدم أو رقم الهاتف<input name="username" required dir="ltr" autocomplete="username"></label>
-  <label>كلمة المرور<input name="password" type="password" required autocomplete="current-password"></label>
-  <p class="form-error" data-error role="alert" hidden></p>
-  <button class="btn btn-primary btn-block" type="submit">دخول</button>
-</form></section>{% endif %}
-</main>
-<footer class="foot"><div class="wrap small">© سُمعة — SUMAH</div></footer>
+<div class="welcome-frame wrap">
+  <header class="welcome-top">
+    <a class="brand" href="/"><img src="/static/brand/logo-light.png" alt="سُمعة" height="38"></a>
+    <nav class="welcome-links">{% if !stores.is_empty() %}<a class="pill" href="#demo">متاجر تجريبية</a>{% endif %}{% if core_login %}<a class="pill" href="#login">دخول التجار</a>{% endif %}</nav>
+  </header>
+  <section class="welcome">
+    <div class="welcome-text">
+      <h1>أهلاً بك في سُمعة</h1>
+      <p class="lead">سُمعة تساعدك على إطلاق متجرك الإلكتروني، استقبال الطلبات بالدفع عند الاستلام، ومتابعة كل طلب من لحظة الشراء حتى التسليم — مع أرقام أرباح حقيقية.</p>
+      <ul class="welcome-features">
+        <li><span class="feature-icon tone-0"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#bag"/></svg></span><div><strong>شاهد كل طلب</strong><p>طلبات المتجر والموظفين في مكان واحد وبحالة واضحة.</p></div></li>
+        <li><span class="feature-icon tone-1"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#truck"/></svg></span><div><strong>توصيل حسب المحافظة</strong><p>أجور توصيل لكل محافظة ورسائل واتساب جاهزة للمندوب.</p></div></li>
+        <li><span class="feature-icon tone-2"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#chart"/></svg></span><div><strong>اكتشف أرباحك</strong><p>تكلفة البضاعة والتوصيل والمصاريف وصافي الربح بالأرقام.</p></div></li>
+      </ul>
+      <p class="callout"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#info"/></svg><span>بياناتك ملكك: كل متجر معزول عن غيره، والأسعار والمخزون تُحسب على الخادم فقط.</span></p>
+      <div class="actions">{% if open_signup %}<a class="btn btn-primary btn-lg" href="#start">أنشئ متجرك الآن</a>{% endif %}{% if !stores.is_empty() %}<a class="btn btn-ghost btn-lg" href="#demo">جرّب متجراً تجريبياً</a>{% endif %}</div>
+      <p class="muted small">يستغرق دقائق · بدون بطاقة دفع · عربي بالكامل</p>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-side"><img src="/static/brand/logo-light.png" alt="" height="20"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="mock-main">
+          <div class="mock-tabs"><b>الكل 140</b><span>بانتظار التأكيد</span><span>قيد التجهيز</span><span>تم التسليم</span></div>
+          <div class="mock-row"><span class="dot c1"></span><span>#1024 · علي حسن</span><em class="s-blue">مؤكد</em></div>
+          <div class="mock-row"><span class="dot c2"></span><span>#1023 · زينب كاظم</span><em class="s-amber">قيد التجهيز</em></div>
+          <div class="mock-row"><span class="dot c3"></span><span>#1022 · مصطفى جبار</span><em class="s-violet">مع المندوب</em></div>
+          <div class="mock-row"><span class="dot c4"></span><span>#1021 · سارة محمود</span><em class="s-green">تم التسليم</em></div>
+          <div class="mock-row"><span class="dot c1"></span><span>#1020 · أحمد فاضل</span><em class="s-green">تم التسليم</em></div>
+        </div>
+        <div class="mock-float">
+          <small class="ok">مع المندوب</small><strong>الطلب في الطريق</strong>
+          <div class="mock-line"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div>
+          <div class="mock-meta"><span>بغداد</span><span>الدفع عند الاستلام</span><span>#1022</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if !stores.is_empty() %}
+  <section class="block" id="demo"><div class="block-head"><h2 class="block-title">متاجر تجريبية</h2></div>
+    <div class="demo-stores">{% for s in stores %}<div class="panel demo-store"><span class="brand-mark"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#bag"/></svg></span><div><strong>{{ s.name }}</strong><p class="muted">{{ s.tagline }}</p></div>
+      <div class="actions"><a class="btn btn-ghost" href="{{ s.url }}">زيارة المتجر</a>{% if let Some(d) = s.demo_url %}<a class="btn btn-primary" href="{{ d }}">دخول لوحة التحكم التجريبية</a>{% endif %}</div></div>{% endfor %}</div>
+  </section>{% endif %}
+
+  {% if open_signup %}
+  <section class="block narrow" id="start"><form class="panel" data-signup novalidate>
+    <h2 class="page-title">ابدأ متجرك الآن</h2>
+    <div class="form-grid">
+      <label>اسم المتجر<input name="storeName" required maxlength="120"></label>
+      <label>العملة<select name="currency"><option value="IQD">دينار عراقي</option><option value="USD">دولار أمريكي</option></select></label>
+      <label class="span-2">رابط المتجر<span class="slug-field" dir="ltr"><input name="slug" required pattern="[a-z0-9-]{3,48}" placeholder="mystore"><span>.{{ store_domain }}{{ port_suffix }}</span></span></label>
+      <label>اسمك<input name="ownerName" required maxlength="120"></label>
+      <label>اسم المستخدم<input name="username" required dir="ltr" autocomplete="username"></label>
+      <label class="span-2">كلمة المرور<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+    </div>
+    <p class="form-error" data-error role="alert" hidden></p>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">إنشاء المتجر</button>
+  </form></section>{% endif %}
+
+  {% if core_login %}
+  <section class="block narrow" id="login"><form class="panel" data-portal-login novalidate>
+    <h2 class="page-title">دخول التجار</h2>
+    <label>اسم المستخدم أو رقم الهاتف<input name="username" required dir="ltr" autocomplete="username"></label>
+    <label>كلمة المرور<input name="password" type="password" required autocomplete="current-password"></label>
+    <p class="form-error" data-error role="alert" hidden></p>
+    <button class="btn btn-primary btn-block" type="submit">دخول</button>
+  </form></section>{% endif %}
+  <p class="foot-note">© سُمعة — SUMAH</p>
+</div>
 <script src="/static/store.js?v={{ v }}" defer></script>
 </body></html>
