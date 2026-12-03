@@ -25,10 +25,15 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together and [d
 
 Requirements: Rust (stable), Node 22, PostgreSQL 16.
 
+The database role must be a **normal role that owns the database**, not a superuser; the server refuses to start otherwise, because superusers bypass row-level security.
+
 ```sh
-cp .env.example .env                       # set DATABASE_URL
+psql -U postgres -c "CREATE ROLE sumah_app LOGIN PASSWORD 'change-me';" \
+                 -c "CREATE DATABASE sumah_commerce OWNER sumah_app;"
+cp .env.example .env                       # then set DATABASE_URL=postgresql://sumah_app:change-me@127.0.0.1:5432/sumah_commerce
 npm --prefix admin ci && npm --prefix admin run build
 ./scripts/fonts.sh                         # copies the self-hosted Tajawal font
+set -a && . ./.env && set +a               # the server reads environment variables, not the .env file
 cargo run -p sumah-server -- seed-demo     # migrates and creates the demo stores
 cargo run -p sumah-server -- serve
 ```
