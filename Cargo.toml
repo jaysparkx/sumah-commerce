@@ -5,7 +5,6 @@ members = ["crates/sumah-domain", "crates/sumah-server"]
 [workspace.package]
 edition = "2021"
 version = "0.1.0"
-rust-version = "1.82"
 
 [profile.release]
 lto = "thin"

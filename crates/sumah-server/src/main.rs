@@ -23,6 +23,7 @@ async fn main() -> anyhow::Result<()> {
             seed::run(&AppState::new(config, pool)).await
         }
         "serve" => {
+            db::ensure_rls_applies(&pool).await?;
             db::migrate(&pool).await?;
             serve(AppState::new(config, pool)).await
         }

@@ -24,6 +24,9 @@ async fn harness() -> Option<Harness> {
     std::env::set_var("SUMAH_DEMO", "1");
     let config = Config::from_env().expect("config");
     let pool = db::connect(&url).await.expect("connect");
+    db::ensure_rls_applies(&pool)
+        .await
+        .expect("tests must run as a non-superuser role so RLS applies");
     db::migrate(&pool).await.expect("migrate");
     let state = AppState::new(config, pool);
     Some(Harness {

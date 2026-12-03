@@ -70,7 +70,9 @@ The integration tests drive the real router against PostgreSQL. They cover:
 docker compose -f deploy/compose.yml up -d --build
 ```
 
-This runs PostgreSQL, the `sumah` server and Caddy for TLS. Set `SUMAH_STORE_DOMAIN`, `SUMAH_PLATFORM_HOST` and `POSTGRES_PASSWORD`.
+This runs PostgreSQL, the `sumah` server and Caddy for TLS. Set `SUMAH_STORE_DOMAIN`, `SUMAH_PLATFORM_HOST`, `POSTGRES_PASSWORD` and `APP_DB_PASSWORD`.
+
+**The server must connect as a normal role, not a superuser.** PostgreSQL superusers and `BYPASSRLS` roles skip row-level security, so `sumah serve` refuses to start as one. Compose creates the `sumah_app` role for this.
 
 To have stores provisioned by **SUMAH Core** (repo `Sumah-Platform`), set its four 64-hex service keys. Identity, subscriptions and domains then come from Core:
 

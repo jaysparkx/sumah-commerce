@@ -13,9 +13,13 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
-      TEST_DATABASE_URL: postgresql://sumah:sumah@127.0.0.1:5432/sumah_test
+      # Non-superuser role: superusers bypass row-level security, which the tests verify.
+      TEST_DATABASE_URL: postgresql://sumah_app:sumah_app@127.0.0.1:5432/sumah_app_test
     steps:
       - uses: actions/checkout@v4
+      - name: Create non-superuser test role
+        run: |
+          PGPASSWORD=sumah psql -h 127.0.0.1 -U sumah -d sumah_test -c "CREATE ROLE sumah_app LOGIN PASSWORD 'sumah_app' NOSUPERUSER NOBYPASSRLS;" -c "CREATE DATABASE sumah_app_test OWNER sumah_app;"
       - uses: dtolnay/rust-toolchain@stable
         with: { components: "rustfmt, clippy" }
       - uses: Swatinem/rust-cache@v2

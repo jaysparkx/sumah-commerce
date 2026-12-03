@@ -16,6 +16,21 @@ pub async fn connect(url: &str) -> anyhow::Result<PgPool> {
         .await?)
 }
 
+/// Row-level security is part of tenant isolation, and PostgreSQL superusers (or roles
+/// with BYPASSRLS) skip it entirely, so the server refuses to run as such a role.
+pub async fn ensure_rls_applies(pool: &PgPool) -> anyhow::Result<()> {
+    let (superuser, bypass): (bool, bool) = sqlx::query_as("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")
+        .fetch_one(pool)
+        .await?;
+    if (superuser || bypass) && std::env::var("SUMAH_ALLOW_RLS_BYPASS").as_deref() != Ok("1") {
+        anyhow::bail!(
+            "the database role is a superuser or has BYPASSRLS, which disables tenant row-level security; \
+             connect with a normal role that owns the database (see README)"
+        );
+    }
+    Ok(())
+}
+
 pub async fn migrate(pool: &PgPool) -> anyhow::Result<()> {
     sqlx::migrate!("../../migrations").run(pool).await?;
     Ok(())
