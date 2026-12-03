@@ -8,7 +8,7 @@ import { t, toggleLocale } from "~/i18n";
 import { IconLanguages, IconLogout, IconMoon, IconSun } from "~/components/ui/icons";
 
 const itemClass =
-  "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-text outline-none data-[highlighted]:bg-surface-2";
+  "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-text outline-none data-[highlighted]:bg-surface-2";
 
 async function logout() {
   try {
@@ -24,13 +24,17 @@ export function UserMenu() {
   return (
     <DropdownMenu gutter={8} placement="bottom-end">
       <DropdownMenu.Trigger
-        class="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-fg hover:bg-primary-hover"
+        class="flex h-11 items-center gap-2.5 rounded-full bg-surface p-1 shadow-card transition-colors hover:bg-surface-2 md:pe-4"
         aria-label={t("top.userMenu")}
       >
-        {initials()}
+        <span class="grid size-9 place-items-center rounded-full bg-ink text-sm font-bold">{initials()}</span>
+        <span class="hidden min-w-0 text-start leading-tight md:block">
+          <span class="block max-w-36 truncate text-sm font-medium text-text">{me()?.user.name}</span>
+          <span class="block max-w-36 truncate text-[11px] text-muted" dir="ltr">@{me()?.user.username}</span>
+        </span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content class="anim-pop z-50 w-60 rounded-xl border border-border bg-surface p-1 shadow-pop outline-none">
+        <DropdownMenu.Content class="anim-pop z-50 w-60 rounded-[20px] bg-surface p-1.5 shadow-pop ring-1 ring-border outline-none">
           <div class="px-3 py-2.5">
             <p class="truncate text-sm font-bold">{me()?.user.name}</p>
             <p class="truncate text-xs text-muted">

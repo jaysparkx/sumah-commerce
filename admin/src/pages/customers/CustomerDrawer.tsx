@@ -12,7 +12,7 @@ import { Button } from "~/components/ui/Button";
 import { Input, Textarea } from "~/components/ui/Input";
 import { QueryView } from "~/components/ui/QueryView";
 import { Sheet } from "~/components/ui/Sheet";
-import { StatusBadge } from "~/components/ui/StatusBadge";
+import { StatusPill } from "~/components/ui/StatusPill";
 
 function CustomerBody(props: { customer: CustomerDetail; onSaved: () => void }) {
   const navigate = useNavigate();
@@ -73,7 +73,7 @@ function CustomerBody(props: { customer: CustomerDetail; onSaved: () => void }) 
                   </div>
                   <div class="flex flex-col items-end gap-1">
                     <span class="text-sm tabular-nums">{formatMoney(o.total, o.currency)}</span>
-                    <StatusBadge status={o.status} />
+                    <StatusPill status={o.status} />
                   </div>
                 </button>
               </li>

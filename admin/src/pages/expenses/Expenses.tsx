@@ -81,7 +81,7 @@ export default function Expenses() {
         }
       />
       <Card padded={false}>
-        <div class="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-col gap-3 px-4 py-4 md:px-6 lg:flex-row lg:items-center lg:justify-between">
           <DateRange value={range()} onChange={(r) => params.set({ from: r.from, to: r.to })} presets={["month", "lastMonth", "90d", "year"]} />
           <Show when={query.data()}>
             {(d) => (

@@ -8,7 +8,7 @@ import { toApiError } from "~/lib/query";
 import { formatRelative } from "~/lib/format";
 import { t } from "~/i18n";
 import { IconBell } from "~/components/ui/icons";
-import { buttonClass } from "~/components/ui/Button";
+import { roundButton } from "./TopBar";
 
 async function markRead(ids: string[] | null) {
   try {
@@ -27,16 +27,16 @@ export function NotificationsMenu() {
   };
   return (
     <DropdownMenu gutter={8} placement="bottom-end">
-      <DropdownMenu.Trigger class={buttonClass("ghost", "icon", "relative")} aria-label={`${t("nav.notifications")} (${unread()})`}>
+      <DropdownMenu.Trigger class={roundButton} aria-label={`${t("nav.notifications")} (${unread()})`}>
         <IconBell class="size-5" />
         <Show when={unread() > 0}>
-          <span class="absolute end-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white tabular-nums dark:text-bg">
+          <span class="absolute -end-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums ring-2 ring-bg">
             {unread() > 99 ? "99+" : unread()}
           </span>
         </Show>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content class="anim-pop z-50 w-[min(92vw,380px)] overflow-hidden rounded-xl border border-border bg-surface shadow-pop outline-none">
+        <DropdownMenu.Content class="anim-pop z-50 w-[min(92vw,380px)] overflow-hidden rounded-[20px] bg-surface shadow-pop ring-1 ring-border outline-none">
           <div class="flex items-center justify-between border-b border-border px-4 py-3">
             <span class="text-sm font-bold">{t("notifications.title")}</span>
             <Show when={unread() > 0}>
@@ -50,7 +50,7 @@ export function NotificationsMenu() {
               {(n) => (
                 <DropdownMenu.Item
                   onSelect={() => open(n)}
-                  class="flex cursor-pointer gap-3 rounded-lg px-3 py-2.5 outline-none data-[highlighted]:bg-surface-2"
+                  class="flex cursor-pointer gap-3 rounded-xl px-3 py-2.5 outline-none data-[highlighted]:bg-surface-2"
                 >
                   <span class={`mt-1.5 size-2 shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-link"}`} aria-hidden="true" />
                   <span class="min-w-0 flex-1">

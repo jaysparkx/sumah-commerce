@@ -39,7 +39,7 @@ export default function Shell(props: RouteSectionProps) {
           <Sidebar />
           <div class="flex min-w-0 flex-1 flex-col">
             <TopBar />
-            <main id="main" class="flex-1 px-4 pt-5 pb-28 md:px-8 md:pt-7 md:pb-10">
+            <main id="main" class="flex-1 px-4 pt-2 pb-28 md:px-8 md:pt-2 md:pb-10">
               <div class="mx-auto w-full max-w-[1400px]">{props.children}</div>
             </main>
           </div>

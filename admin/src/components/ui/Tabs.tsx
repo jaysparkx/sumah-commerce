@@ -22,8 +22,8 @@ export function TabStrip(props: {
         aria-label={props["aria-label"]}
         class={
           pill()
-            ? "inline-flex gap-1 rounded-control bg-surface-2 p-1"
-            : "flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]"
+            ? "inline-flex gap-1 rounded-full bg-surface-2 p-1"
+            : "flex gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none]"
         }
       >
         <For each={props.items}>
@@ -32,13 +32,13 @@ export function TabStrip(props: {
               value={item.value}
               class={
                 pill()
-                  ? "h-8 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-text data-[selected]:bg-surface data-[selected]:text-text data-[selected]:shadow-card"
-                  : "-mb-px inline-flex h-10 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-text data-[selected]:border-primary data-[selected]:text-text"
+                  ? "h-8 rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-text data-[selected]:bg-surface data-[selected]:text-text data-[selected]:shadow-card"
+                  : "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-muted ring-1 ring-border transition-colors hover:text-text data-[selected]:bg-ink data-[selected]:ring-transparent"
               }
             >
               {item.label}
               <Show when={item.count !== undefined}>
-                <span class="rounded-full bg-surface-2 px-1.5 text-xs text-muted tabular-nums">{item.count}</span>
+                <span class="rounded-full bg-current/10 px-1.5 text-xs tabular-nums opacity-80">{item.count}</span>
               </Show>
             </KTabs.Trigger>
           )}

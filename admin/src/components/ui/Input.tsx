@@ -1,9 +1,9 @@
 import { createUniqueId, Show, splitProps, type JSX, type ParentProps } from "solid-js";
 
 export const controlClass =
-  "w-full rounded-control border border-border bg-surface px-3 text-sm text-text placeholder:text-muted/70 " +
-  "transition-colors hover:border-border-strong focus:border-focus focus:outline-2 focus:outline-offset-0 focus:outline-focus/40 " +
-  "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted aria-[invalid=true]:border-danger";
+  "w-full rounded-control border border-transparent bg-surface-2 px-3 text-sm text-text placeholder:text-muted/70 " +
+  "transition-colors hover:border-border-strong focus:border-focus focus:bg-surface focus:outline-2 focus:outline-offset-0 focus:outline-focus/30 " +
+  "disabled:cursor-not-allowed disabled:opacity-70 disabled:text-muted aria-[invalid=true]:border-danger";
 
 interface FieldProps {
   id: string;

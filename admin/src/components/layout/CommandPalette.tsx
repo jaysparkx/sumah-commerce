@@ -106,7 +106,7 @@ export function CommandPalette() {
       <Dialog.Portal>
         <Dialog.Overlay class="anim-overlay fixed inset-0 z-40 bg-slate-950/40" />
         <div class="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[12vh]">
-          <Dialog.Content class="anim-pop w-full max-w-xl overflow-hidden rounded-card border border-border bg-surface shadow-pop outline-none">
+          <Dialog.Content class="anim-pop w-full max-w-xl overflow-hidden rounded-[24px] bg-surface shadow-pop ring-1 ring-border outline-none">
             <Dialog.Title class="sr-only">{t("top.search")}</Dialog.Title>
             <div class="flex items-center gap-3 border-b border-border px-4">
               <IconSearch class="size-5 text-muted" aria-hidden="true" />
@@ -145,7 +145,7 @@ export function CommandPalette() {
                         id={`hit-${i()}`}
                         role="option"
                         aria-selected={active() === i()}
-                        class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-surface-2"
+                        class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 aria-selected:bg-surface-2"
                         onMouseMove={() => setActive(i())}
                         onClick={() => go(hit)}
                       >

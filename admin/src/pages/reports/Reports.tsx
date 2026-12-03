@@ -13,8 +13,8 @@ import { ErrorState } from "~/components/ui/EmptyState";
 import { TabStrip } from "~/components/ui/Tabs";
 import { IconDownload } from "~/components/ui/icons";
 import { BarList } from "~/components/charts/BarList";
-import { TrendChart } from "~/components/charts/TrendChart";
-import { KpiCard, KpiSkeletonGrid } from "../dashboard/KpiCard";
+import { AreaChart } from "~/components/charts/AreaChart";
+import { KpiCard, KpiSkeletonGrid } from "~/components/ui/KpiCard";
 
 type Metric = "revenue" | "profit";
 
@@ -55,7 +55,7 @@ function ReportBody(props: { report: Report }) {
 
   return (
     <div class="space-y-5">
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+      <div class="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <KpiCard label={t("kpi.revenue")} value={money(r().revenue)} />
         <KpiCard label={t("kpi.orders")} value={n(r().orders)} />
         <KpiCard label={t("kpi.avgOrderValue")} value={money(r().avgOrderValue)} />
@@ -63,9 +63,9 @@ function ReportBody(props: { report: Report }) {
         <KpiCard label={t("kpi.cogs")} value={money(r().cogs)} />
         <KpiCard label={t("kpi.deliveryCosts")} value={money(r().deliveryCosts)} />
         <KpiCard label={t("kpi.extraCosts")} value={money(r().extraCosts)} />
-        <KpiCard label={t("kpi.grossProfit")} value={money(r().grossProfit)} tone={r().grossProfit < 0 ? "negative" : "positive"} />
+        <KpiCard label={t("kpi.grossProfit")} value={money(r().grossProfit)} valueTone={r().grossProfit < 0 ? "negative" : "positive"} />
         <KpiCard label={t("kpi.expenses")} value={money(r().expenses)} />
-        <KpiCard label={t("kpi.netProfit")} value={money(r().netProfit)} tone={r().netProfit < 0 ? "negative" : "positive"} />
+        <KpiCard label={t("kpi.netProfit")} value={money(r().netProfit)} valueTone={r().netProfit < 0 ? "negative" : "positive"} />
         <KpiCard label={t("kpi.cancelled")} value={n(r().cancelled)} />
         <KpiCard label={t("kpi.returned")} value={n(r().returned)} />
       </div>
@@ -87,12 +87,11 @@ function ReportBody(props: { report: Report }) {
           }
         />
         <Show when={r().series.length > 0} fallback={<p class="py-16 text-center text-sm text-muted">{t("dash.noData")}</p>}>
-          <TrendChart
-            points={r().series.map((s) => ({ label: formatDay(s.date), line: s[metric()], bar: s.orders }))}
-            lineLabel={metric() === "revenue" ? t("kpi.revenue") : t("kpi.profit")}
-            barLabel={t("common.orders")}
-            formatLine={money}
-            formatLineAxis={(v) => formatCompact(v, r().currency)}
+          <AreaChart
+            ariaLabel={t("reports.series")}
+            points={r().series.map((s) => ({ label: formatDay(s.date), value: s[metric()], sub: `${t("kpi.orders")}: ${n(s.orders)}` }))}
+            format={money}
+            formatAxis={(v) => formatCompact(v, r().currency)}
           />
         </Show>
       </Card>
@@ -119,7 +118,7 @@ function ReportBody(props: { report: Report }) {
           <div class="grid gap-3 sm:grid-cols-2">
             <For each={r().byChannel} fallback={<p class="text-sm text-muted">{t("dash.noData")}</p>}>
               {(c) => (
-                <div class="rounded-xl bg-surface-2 p-4">
+                <div class="rounded-2xl bg-surface-2 p-4">
                   <p class="text-sm text-muted">{t(`channel.${c.channel}`)}</p>
                   <p class="mt-1 text-lg font-bold tabular-nums">{money(c.revenue)}</p>
                   <p class="text-xs text-muted">{t("kpi.orders")}: {n(c.orders)}</p>

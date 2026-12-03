@@ -23,6 +23,8 @@ interface SelectProps {
   required?: boolean;
   class?: string;
   "aria-label"?: string;
+  /** Compact rounded pill trigger (range pickers in card headers). */
+  pill?: boolean;
 }
 
 /** Accessible single-select built on Kobalte, keyed by string values. */
@@ -42,12 +44,12 @@ export function Select(props: SelectProps) {
         validationState={props.error ? "invalid" : "valid"}
         placeholder={props.placeholder}
         gutter={6}
-        sameWidth
+        sameWidth={!props.pill}
         class="flex flex-col gap-1.5"
         itemComponent={(item) => (
           <KSelect.Item
             item={item.item}
-            class="flex cursor-default items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-text outline-none data-[highlighted]:bg-surface-2"
+            class="flex cursor-default items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm text-text outline-none data-[highlighted]:bg-surface-2"
           >
             <KSelect.ItemLabel>{item.item.rawValue.label}</KSelect.ItemLabel>
             <KSelect.ItemIndicator>
@@ -68,7 +70,11 @@ export function Select(props: SelectProps) {
         <KSelect.Trigger
           id={id}
           aria-label={props["aria-label"]}
-          class="flex h-10 w-full items-center justify-between gap-2 rounded-control border border-border bg-surface px-3 text-sm text-text transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted data-[invalid]:border-danger"
+          class={
+            props.pill
+              ? "flex h-9 items-center justify-between gap-2 rounded-full bg-surface px-4 text-sm font-medium text-text ring-1 ring-border transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-focus"
+              : "flex h-10 w-full items-center justify-between gap-2 rounded-control border border-transparent bg-surface-2 px-3 text-sm text-text transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-70 disabled:text-muted data-[invalid]:border-danger"
+          }
         >
           <KSelect.Value<SelectOption> class="truncate data-[placeholder-shown]:text-muted">
             {(state) => state.selectedOption()?.label}
@@ -78,7 +84,7 @@ export function Select(props: SelectProps) {
           </KSelect.Icon>
         </KSelect.Trigger>
         <KSelect.Portal>
-          <KSelect.Content class="anim-pop z-50 max-h-72 overflow-auto rounded-xl border border-border bg-surface p-1 shadow-pop">
+          <KSelect.Content class="anim-pop z-50 max-h-72 min-w-40 overflow-auto rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-border">
             <KSelect.Listbox class="outline-none" />
           </KSelect.Content>
         </KSelect.Portal>

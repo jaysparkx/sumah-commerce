@@ -55,16 +55,17 @@ export default function ProductsList() {
       header: t("products.productTitle"),
       cell: (p) => (
         <div class="flex items-center gap-3">
-          <Thumb src={p.image} />
+          <Thumb src={p.image} class="size-11" />
           <span class="font-medium">{p.title}</span>
         </div>
       ),
+      sortValue: (p) => p.title,
     },
     { header: t("common.status"), cell: (p) => <ProductStatusBadge status={p.status} /> },
     { header: t("products.category"), cell: (p) => <span class="text-muted">{p.categoryName ?? t("products.uncategorized")}</span> },
     { header: t("products.variantCount"), cell: (p) => formatNumber(p.variantCount), numeric: true },
-    { header: t("products.stock"), numeric: true, cell: (p) => <span class={p.totalStock <= 0 ? "text-danger" : ""}>{formatNumber(p.totalStock)}</span> },
-    { header: t("products.price"), numeric: true, cell: (p) => <span class="font-medium">{priceRange(p)}</span> },
+    { header: t("products.stock"), numeric: true, cell: (p) => <span class={p.totalStock <= 0 ? "text-danger" : ""}>{formatNumber(p.totalStock)}</span>, sortValue: (p) => p.totalStock },
+    { header: t("products.price"), numeric: true, cell: (p) => <span class="font-bold">{priceRange(p)}</span>, sortValue: (p) => p.priceMin },
   ];
 
   const card = (p: ProductSummary) => (
@@ -94,7 +95,7 @@ export default function ProductsList() {
         }
       />
       <Card padded={false}>
-        <div class="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center">
+        <div class="flex flex-col gap-3 px-4 py-4 md:px-6 lg:flex-row lg:items-center">
           <Input
             type="search"
             wrapperClass="lg:w-72"

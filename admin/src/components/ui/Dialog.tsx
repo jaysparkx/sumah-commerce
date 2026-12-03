@@ -20,28 +20,28 @@ export function Modal(props: ParentProps<ModalProps>) {
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay class="anim-overlay fixed inset-0 z-40 bg-slate-950/40" />
+        <Dialog.Overlay class="anim-overlay fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[2px]" />
         <div class="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4">
           <Dialog.Content
-            class={`anim-pop flex max-h-[92dvh] w-full flex-col bg-surface shadow-pop outline-none max-md:rounded-t-[20px] md:rounded-card ${widths[props.size ?? "md"]}`}
+            class={`anim-pop flex max-h-[92dvh] w-full flex-col bg-surface shadow-pop outline-none max-md:rounded-t-[24px] md:rounded-[24px] ${widths[props.size ?? "md"]}`}
           >
-            <header class="flex items-start justify-between gap-3 px-5 pt-5 pb-2">
+            <header class="flex items-start justify-between gap-3 px-6 pt-6 pb-2">
               <div class="min-w-0">
-                <Dialog.Title class="text-lg font-bold text-text">{props.title}</Dialog.Title>
+                <Dialog.Title class="text-xl font-bold text-text">{props.title}</Dialog.Title>
                 <Show when={props.description}>
                   <Dialog.Description class="mt-1 text-sm text-muted">{props.description}</Dialog.Description>
                 </Show>
               </div>
               <Dialog.CloseButton
-                class="-me-1 grid size-9 shrink-0 place-items-center rounded-control text-muted hover:bg-surface-2"
+                class="-me-1 grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-muted hover:bg-surface-3"
                 aria-label={t("common.close")}
               >
                 <IconX class="size-5" />
               </Dialog.CloseButton>
             </header>
-            <div class="flex-1 overflow-y-auto px-5 py-3">{props.children}</div>
+            <div class="flex-1 overflow-y-auto px-6 py-3">{props.children}</div>
             <Show when={props.footer}>
-              <footer class="pb-safe flex flex-wrap items-center justify-end gap-2 px-5 pt-2 pb-5">{props.footer}</footer>
+              <footer class="pb-safe flex flex-wrap items-center justify-end gap-2 px-6 pt-2 pb-6">{props.footer}</footer>
             </Show>
           </Dialog.Content>
         </div>

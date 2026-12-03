@@ -10,7 +10,7 @@ function show(tone: Tone, message: string) {
     <Toast
       toastId={props.toastId}
       duration={tone === "error" ? 7000 : 4000}
-      class="anim-pop pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-border bg-surface p-3.5 shadow-pop"
+      class="anim-pop pointer-events-auto flex w-full items-start gap-3 rounded-2xl bg-surface p-4 shadow-pop ring-1 ring-border"
     >
       {tone === "success" ? (
         <IconSuccess class="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />

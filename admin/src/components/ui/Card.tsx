@@ -3,7 +3,7 @@ import { Show, type JSX, type ParentProps } from "solid-js";
 export function Card(props: ParentProps<{ class?: string; padded?: boolean }>) {
   return (
     <section
-      class={`min-w-0 rounded-card border border-border bg-surface shadow-card ${props.padded === false ? "" : "p-4 md:p-5"} ${props.class ?? ""}`}
+      class={`surface-card min-w-0 ${props.padded === false ? "" : "p-4 md:p-6"} ${props.class ?? ""}`}
     >
       {props.children}
     </section>
@@ -14,7 +14,7 @@ export function CardHeader(props: { title: string; description?: string; action?
   return (
     <div class={`mb-4 flex items-start justify-between gap-3 ${props.class ?? ""}`}>
       <div class="min-w-0">
-        <h2 class="text-base font-bold text-text">{props.title}</h2>
+        <h2 class="text-[17px] font-bold text-text">{props.title}</h2>
         <Show when={props.description}>
           <p class="mt-0.5 text-sm text-muted">{props.description}</p>
         </Show>
@@ -26,11 +26,11 @@ export function CardHeader(props: { title: string; description?: string; action?
 
 export function PageHeader(props: { title: string; description?: string; actions?: JSX.Element; back?: JSX.Element }) {
   return (
-    <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2">
         {props.back}
         <div class="min-w-0">
-          <h1 class="truncate text-xl font-bold text-text md:text-2xl">{props.title}</h1>
+          <h1 class="truncate text-2xl font-bold tracking-tight text-text md:text-[28px]">{props.title}</h1>
           <Show when={props.description}>
             <p class="mt-0.5 text-sm text-muted">{props.description}</p>
           </Show>

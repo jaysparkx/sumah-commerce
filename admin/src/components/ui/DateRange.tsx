@@ -56,7 +56,7 @@ export function DateRange(props: DateRangeProps) {
             type="button"
             aria-pressed={isPreset(p)}
             onClick={() => props.onChange(presetRange(p))}
-            class="h-9 rounded-control border border-border bg-surface px-3 text-sm text-muted hover:text-text aria-pressed:border-primary aria-pressed:text-text aria-pressed:shadow-card"
+            class="h-9 rounded-full bg-surface px-3.5 text-sm font-medium text-muted ring-1 ring-border hover:text-text aria-pressed:bg-ink aria-pressed:ring-transparent"
           >
             {t(`range.${p}` as DictKey)}
           </button>
@@ -67,7 +67,7 @@ export function DateRange(props: DateRangeProps) {
           type="button"
           aria-pressed={!props.value.from && !props.value.to}
           onClick={() => props.onChange({ from: "", to: "" })}
-          class="h-9 rounded-control border border-border bg-surface px-3 text-sm text-muted hover:text-text aria-pressed:border-primary aria-pressed:text-text"
+          class="h-9 rounded-full bg-surface px-3.5 text-sm font-medium text-muted ring-1 ring-border hover:text-text aria-pressed:bg-ink aria-pressed:ring-transparent"
         >
           {t("range.any")}
         </button>
@@ -79,7 +79,7 @@ export function DateRange(props: DateRangeProps) {
         <input
           id={`${id}-from`}
           type="date"
-          class={`${controlClass} h-9 w-auto`}
+          class={`${controlClass} h-9 w-auto rounded-full`}
           value={props.value.from}
           max={props.value.to || undefined}
           onChange={(e) => props.onChange({ ...props.value, from: e.currentTarget.value })}
@@ -91,7 +91,7 @@ export function DateRange(props: DateRangeProps) {
         <input
           id={`${id}-to`}
           type="date"
-          class={`${controlClass} h-9 w-auto`}
+          class={`${controlClass} h-9 w-auto rounded-full`}
           value={props.value.to}
           min={props.value.from || undefined}
           onChange={(e) => props.onChange({ ...props.value, to: e.currentTarget.value })}

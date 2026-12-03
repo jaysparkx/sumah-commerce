@@ -11,9 +11,10 @@ import { buttonClass, Button } from "~/components/ui/Button";
 import { ErrorState } from "~/components/ui/EmptyState";
 import { Sheet } from "~/components/ui/Sheet";
 import { Skeleton } from "~/components/ui/Skeleton";
-import { PaymentBadge, StatusBadge } from "~/components/ui/StatusBadge";
+import { PaymentPill, StatusPill } from "~/components/ui/StatusPill";
 import { Thumb } from "~/components/ui/Table";
 import { IconCopy, IconPrinter, IconWhatsapp } from "~/components/ui/icons";
+import { FulfillmentTracker } from "./FulfillmentTracker";
 import { OrderActions } from "./OrderActions";
 import { OrderEditForm } from "./OrderEditForm";
 import { OrderTimeline } from "./OrderTimeline";
@@ -71,11 +72,13 @@ function OrderBody(props: { order: Order; onUpdated: (o: Order) => void; onConfl
 
   return (
     <div>
-      <div class="mb-5 flex flex-wrap items-center gap-2">
-        <StatusBadge status={o().status} />
-        <PaymentBadge status={o().paymentStatus} />
-        <Badge>{t(`channel.${o().channel}`)}</Badge>
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        <StatusPill status={o().status} />
+        <PaymentPill status={o().paymentStatus} />
         <span class="text-sm text-muted">{formatDateTime(o().createdAt)}</span>
+      </div>
+      <div class="mb-2">
+        <FulfillmentTracker order={o()} />
       </div>
 
       <Section title={t("orders.actions")}>
@@ -128,7 +131,7 @@ function OrderBody(props: { order: Order; onUpdated: (o: Order) => void; onConfl
             )}
           </For>
         </ul>
-        <dl class="mt-3 space-y-1.5 rounded-xl bg-surface-2 p-3 text-sm">
+        <dl class="mt-3 space-y-1.5 rounded-2xl bg-surface-2 p-4 text-sm">
           <div class="flex justify-between"><dt class="text-muted">{t("orders.subtotal")}</dt><dd class="tabular-nums">{money(o().subtotal)}</dd></div>
           <Show when={o().discount > 0}>
             <div class="flex justify-between">

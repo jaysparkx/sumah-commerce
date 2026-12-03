@@ -8,6 +8,7 @@ import { formatMoney } from "~/lib/money";
 import { formatDate, formatNumber } from "~/lib/format";
 import { storeCurrency } from "~/lib/session";
 import { t } from "~/i18n";
+import { PersonCell } from "~/components/ui/Avatar";
 import { Card, PageHeader } from "~/components/ui/Card";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Input } from "~/components/ui/Input";
@@ -24,19 +25,15 @@ export default function Customers() {
   const money = (v: number) => formatMoney(v, storeCurrency());
 
   const columns: Column<CustomerSummary>[] = [
-    { header: t("common.name"), cell: (c) => <span class="font-medium">{c.name}</span> },
-    { header: t("common.phone"), cell: (c) => <span class="text-muted" dir="ltr">{c.phone}</span> },
-    { header: t("customers.orderCount"), numeric: true, cell: (c) => formatNumber(c.orderCount) },
-    { header: t("customers.totalSpent"), numeric: true, cell: (c) => <span class="font-medium">{money(c.totalSpent)}</span> },
+    { header: t("common.name"), cell: (c) => <PersonCell name={c.name} sub={c.phone} subDir="ltr" />, sortValue: (c) => c.name },
+    { header: t("customers.orderCount"), numeric: true, cell: (c) => formatNumber(c.orderCount), sortValue: (c) => c.orderCount },
+    { header: t("customers.totalSpent"), numeric: true, cell: (c) => <span class="font-bold">{money(c.totalSpent)}</span>, sortValue: (c) => c.totalSpent },
     { header: t("customers.lastOrder"), cell: (c) => <span class="text-muted">{formatDate(c.lastOrderAt)}</span> },
   ];
 
   const card = (c: CustomerSummary) => (
     <div class="flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <p class="truncate font-medium">{c.name}</p>
-        <p class="text-xs text-muted" dir="ltr">{c.phone}</p>
-      </div>
+      <PersonCell name={c.name} sub={c.phone} subDir="ltr" />
       <div class="text-end">
         <p class="text-sm font-medium tabular-nums">{money(c.totalSpent)}</p>
         <p class="text-xs text-muted">{t("customers.orderCount")}: {formatNumber(c.orderCount)}</p>
@@ -48,7 +45,7 @@ export default function Customers() {
     <>
       <PageHeader title={t("customers.title")} />
       <Card padded={false}>
-        <div class="border-b border-border p-4">
+        <div class="px-4 py-4 md:px-6">
           <Input
             type="search"
             wrapperClass="md:w-80"

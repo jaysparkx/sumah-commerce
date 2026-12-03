@@ -36,13 +36,15 @@ src/
                 (createQuery) · action (createAction) · params (URL filters) · session (me,
                 roles) · notifications · theme · contrast
   components/
-    ui/         Button, Input/Textarea/Field, Select, Badge, StatusBadge, Card/PageHeader,
-                DataTable/Thumb, Sheet, Modal/ConfirmDialog, EmptyState/ErrorState, Skeleton,
-                Pagination, MoneyInput, DateRange, ImageUploader/ImageField, MediaLibrary,
-                Switch, TabStrip, Chips, SortableList, Toast, QueryView, icons
-    layout/     Shell, Sidebar (+NavLink), TopBar, BottomBar, CommandPalette,
-                NotificationsMenu, UserMenu, Logo, nav.ts (role-aware nav config)
-    charts/     TrendChart (hand-rolled SVG bars + line), BarList
+    ui/         Button, Input/Textarea/Field, Select (+pill), Badge, StatusPill, Avatar/PersonCell,
+                Card/PageHeader, KpiCard/DeltaPill, DataTable/RowMenu/Thumb, RuleCard/RuleGroup,
+                Sheet, Modal/ConfirmDialog, EmptyState/ErrorState, Skeleton, Pagination,
+                MoneyInput, DateRange, ImageUploader/ImageField, MediaLibrary, Switch, TabStrip,
+                Chips, SortableList, Toast, QueryView, icons
+    layout/     Shell, Sidebar (NavLink, store card, ThemeSwitch), TopBar, BottomBar,
+                CommandPalette, NotificationsMenu, UserMenu, Logo, nav.ts (role-aware nav)
+    charts/     AreaChart (line over striped gradient field), GaugeCard (radial ticks),
+                FunnelChart, BarList — all hand-rolled SVG/CSS
   pages/<feature>/   one folder per feature; every route is lazy-loaded (routes.tsx)
 public/
   boot.js       sets lang/dir/theme before first paint (external so a strict CSP allows it)
@@ -71,7 +73,12 @@ public/
   Western digits everywhere (`Intl` with `nu-latn`). Dates/filters use Asia/Baghdad.
 - **i18n**: add a key to `ar.ts` first; `en.ts` is typed against it, so a missing English
   string is a type error.
-- **Theme**: colors are CSS variables in `app.css` (`[data-theme=dark]` overrides).
+- **Design tokens**: every color, radius and shadow is a CSS variable at the top of `app.css`
+  (`[data-theme=dark]` overrides), exposed to Tailwind through `@theme`. Utilities: `surface-card`
+  (borderless 22px card) and `bg-ink` (near-black → navy pill, inverted in dark mode).
+  Status colors: blue = pending/confirmed, amber = preparing/ready, violet = out for delivery,
+  emerald = delivered, rose = cancelled/rejected/returned (`StatusPill`).
+- **Theme**:
   Light/dark and language are toggled from the user menu and persisted in `localStorage`.
 - Keep files small (< ~300 lines); no `any`.
 
@@ -86,6 +93,9 @@ Places where `docs/API.md` was silent and the admin picked a behaviour:
   delivery-zone amounts carry no `currency`; the store currency from `/auth/me` is used.
 - `/store/quote` is called at `/api/v1/store/quote`.
 - New Studio sections get a client-generated UUID `id`.
+- Dashboard deltas compare the second half of `series` with the first half of the same range
+  (labelled as such); KPIs without a series show the range instead of a delta. The funnel and
+  completion gauge are derived from `statusCounts` (counts only).
 - Staff order with a custom delivery fee: the quote does not know the override, so the summary
   shows the custom fee and says the final total is computed on creation (no client-side sum).
 - The staff-order product picker searches `/admin/inventory` (variant-level, includes stock);

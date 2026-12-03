@@ -5,50 +5,81 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* SUMAH brand tokens. Components only use these semantic names. */
+/*
+ * Design tokens — the only place colors, radii and shadows are defined.
+ * Soft grey canvas, borderless white cards, near-black "ink" pills anchored on SUMAH navy.
+ */
 :root {
-  --bg: #f7f9fc;
+  --bg: #eef0f3;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --surface-2: #f4f5f7;
+  --surface-3: #e9ebef;
+  --border: #e6e8ec;
+  --border-strong: #d3d8df;
   --text: #0b1220;
-  --muted: #475569;
+  --muted: #5b6474;
   --primary: #012462;
   --primary-hover: #064383;
   --primary-fg: #ffffff;
+  /* Ink: active nav pill, primary buttons, tooltips, the mobile "+" action. */
+  --ink-from: #0b1220;
+  --ink-to: #012462;
+  --ink-fg: #ffffff;
+  --tooltip: #0b1220;
+  --tooltip-fg: #ffffff;
   --link: #0271c6;
   --focus: #0271c6;
   --teal: #049193;
   --success: #078747;
   --accent: #89c53a;
-  --danger: #b42318;
-  --danger-hover: #912018;
-  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
-  --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.06);
+  --danger: #e11d48;
+  --danger-hover: #be123c;
+  /* Data colors */
+  --emerald: #10b981;
+  --emerald-strong: #059669;
+  --rose: #f43f5e;
+  --amber: #f59e0b;
+  --sky: #0ea5e9;
+  --violet: #8b5cf6;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px -6px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 18px 48px -12px rgb(16 24 40 / 0.22), 0 2px 8px rgb(16 24 40 / 0.06);
+  --card-ring: transparent;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0a1120;
-  --surface: #111a2e;
-  --surface-2: #17223a;
-  --border: #24314d;
-  --border-strong: #33425f;
-  --text: #e6ebf5;
-  --muted: #9aa8bf;
-  --primary: #5b9bf0;
-  --primary-hover: #7aaff5;
-  --primary-fg: #06132b;
+  --bg: #0b0d10;
+  --surface: #15181d;
+  --surface-2: #1c2027;
+  --surface-3: #242931;
+  --border: #262b33;
+  --border-strong: #353c47;
+  --text: #e8ebf0;
+  --muted: #929bab;
+  --primary: #6ea8f7;
+  --primary-hover: #93bdf9;
+  --primary-fg: #08111f;
+  --ink-from: #f4f6f9;
+  --ink-to: #d9e2ef;
+  --ink-fg: #0b0d10;
+  --tooltip: #000000;
+  --tooltip-fg: #ffffff;
   --link: #6cb4f5;
   --focus: #6cb4f5;
   --teal: #2bb8ba;
   --success: #34c27a;
   --accent: #a3d65c;
-  --danger: #f97066;
-  --danger-hover: #fda29b;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.5);
+  --danger: #fb7185;
+  --danger-hover: #fda4af;
+  --emerald: #34d399;
+  --emerald-strong: #10b981;
+  --rose: #fb7185;
+  --amber: #fbbf24;
+  --sky: #38bdf8;
+  --violet: #a78bfa;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 20px 50px -10px rgb(0 0 0 / 0.7);
+  --card-ring: #232830;
   color-scheme: dark;
 }
 
@@ -57,6 +88,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-text: var(--text);
@@ -64,6 +96,9 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
+  --color-ink-fg: var(--ink-fg);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-fg: var(--tooltip-fg);
   --color-link: var(--link);
   --color-focus: var(--focus);
   --color-teal: var(--teal);
@@ -71,10 +106,30 @@
   --color-accent: var(--accent);
   --color-danger: var(--danger);
   --color-danger-hover: var(--danger-hover);
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --color-emerald: var(--emerald);
+  --color-emerald-strong: var(--emerald-strong);
+  --color-rose: var(--rose);
+  --color-amber: var(--amber);
+  --color-sky: var(--sky);
+  --color-violet: var(--violet);
+  --color-card-ring: var(--card-ring);
+  --radius-card: 22px;
+  --radius-control: 12px;
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
+}
+
+/* Near-black → navy gradient pill (inverts to light in dark mode). */
+@utility bg-ink {
+  background-image: linear-gradient(135deg, var(--ink-from), var(--ink-to));
+  color: var(--ink-fg);
+}
+
+/* Borderless card surface used by Card, KPI and table shells. */
+@utility surface-card {
+  background: var(--surface);
+  border-radius: 22px;
+  box-shadow: var(--shadow), 0 0 0 1px var(--card-ring);
 }
 
 @layer base {

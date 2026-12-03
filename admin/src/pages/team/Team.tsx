@@ -6,6 +6,7 @@ import { createLoader } from "~/lib/query";
 import { formatDate } from "~/lib/format";
 import { can, me } from "~/lib/session";
 import { t } from "~/i18n";
+import { PersonCell } from "~/components/ui/Avatar";
 import { Badge } from "~/components/ui/Badge";
 import { Button } from "~/components/ui/Button";
 import { Card, PageHeader } from "~/components/ui/Card";
@@ -52,11 +53,11 @@ export default function Team() {
     </Show>
   );
   const nameCell = (m: TeamMember) => (
-    <div>
-      <p class="font-medium">
-        {m.name} <Show when={isSelf(m)}><Badge tone="accent">{t("team.you")}</Badge></Show>
-      </p>
-      <p class="text-xs text-muted" dir="ltr">@{m.username}</p>
+    <div class="flex items-center gap-2">
+      <PersonCell name={m.name} sub={`@${m.username}`} subDir="ltr" />
+      <Show when={isSelf(m)}>
+        <Badge tone="accent">{t("team.you")}</Badge>
+      </Show>
     </div>
   );
 

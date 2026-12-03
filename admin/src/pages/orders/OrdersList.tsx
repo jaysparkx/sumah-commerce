@@ -8,6 +8,7 @@ import { formatMoney } from "~/lib/money";
 import { formatDateTime, formatNumber } from "~/lib/format";
 import { t } from "~/i18n";
 import { LinkButton } from "~/components/ui/Button";
+import { PersonCell } from "~/components/ui/Avatar";
 import { Card, PageHeader } from "~/components/ui/Card";
 import { DateRange } from "~/components/ui/DateRange";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -15,10 +16,11 @@ import { Input } from "~/components/ui/Input";
 import { Pagination } from "~/components/ui/Pagination";
 import { QueryView } from "~/components/ui/QueryView";
 import { Select } from "~/components/ui/Select";
-import { PaymentBadge, StatusBadge } from "~/components/ui/StatusBadge";
+import { PaymentPill, StatusPill } from "~/components/ui/StatusPill";
 import { DataTable, type Column } from "~/components/ui/Table";
 import { TabStrip } from "~/components/ui/Tabs";
-import { IconPlus } from "~/components/ui/icons";
+import { IconFilter, IconPlus } from "~/components/ui/icons";
+import { A } from "@solidjs/router";
 import { OrderDrawer } from "./OrderDrawer";
 
 export default function OrdersList() {
@@ -36,6 +38,8 @@ export default function OrdersList() {
     pageSize: PAGE_SIZE,
   });
   const query = createQuery(filters, (f) => api.orders.list(f));
+  const activeFilters = () => [params.get("channel"), params.get("from") || params.get("to")].filter(Boolean).length;
+  const [filtersOpen, setFiltersOpen] = createSignal(activeFilters() > 0);
 
   const counts = () => query.data()?.statusCounts;
   const allCount = () => {
@@ -52,21 +56,13 @@ export default function OrdersList() {
 
   const columns: Column<OrderSummary>[] = [
     { header: t("orders.number"), cell: (o) => <span class="font-medium tabular-nums">#{o.number}</span> },
-    {
-      header: t("orders.customer"),
-      cell: (o) => (
-        <div>
-          <p class="font-medium">{o.customerName}</p>
-          <p class="text-xs text-muted" dir="ltr">{o.phone}</p>
-        </div>
-      ),
-    },
+    { header: t("orders.customer"), cell: (o) => <PersonCell name={o.customerName} sub={o.phone} subDir="ltr" /> },
     { header: t("orders.governorate"), cell: (o) => o.governorate },
     { header: t("common.date"), cell: (o) => <span class="text-muted">{formatDateTime(o.createdAt)}</span> },
-    { header: t("common.status"), cell: (o) => <StatusBadge status={o.status} /> },
-    { header: t("orders.payment"), cell: (o) => <PaymentBadge status={o.paymentStatus} /> },
+    { header: t("common.status"), cell: (o) => <StatusPill status={o.status} /> },
+    { header: t("orders.payment"), cell: (o) => <PaymentPill status={o.paymentStatus} /> },
     { header: t("orders.channel"), cell: (o) => <span class="text-muted">{t(`channel.${o.channel}`)}</span> },
-    { header: t("common.total"), numeric: true, cell: (o) => <span class="font-medium">{formatMoney(o.total, o.currency)}</span> },
+    { header: t("common.total"), numeric: true, cell: (o) => <span class="font-bold">{formatMoney(o.total, o.currency)}</span> },
   ];
 
   const card = (o: OrderSummary) => (
@@ -81,7 +77,7 @@ export default function OrdersList() {
       </div>
       <div class="flex shrink-0 flex-col items-end gap-1.5">
         <span class="font-medium tabular-nums">{formatMoney(o.total, o.currency)}</span>
-        <StatusBadge status={o.status} />
+        <StatusPill status={o.status} />
       </div>
     </div>
   );
@@ -98,13 +94,19 @@ export default function OrdersList() {
         }
       />
       <Card padded={false}>
-        <div class="px-4 pt-2">
-          <TabStrip aria-label={t("common.status")} items={tabs()} value={params.get("status")} onChange={(status) => params.set({ status })} />
+        <div class="flex items-center gap-2 px-4 pt-4 md:px-6 md:pt-5">
+          <div class="min-w-0 flex-1">
+            <TabStrip aria-label={t("common.status")} items={tabs()} value={params.get("status")} onChange={(status) => params.set({ status })} />
+          </div>
+          <A href="/orders/new" class="grid size-9 shrink-0 place-items-center rounded-full text-muted ring-1 ring-border hover:bg-surface-2 hover:text-text" aria-label={t("orders.new")}>
+            <IconPlus class="size-4" />
+          </A>
         </div>
-        <div class="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center">
+        <div class="flex flex-wrap items-center gap-2 px-4 py-4 md:px-6">
           <Input
             type="search"
-            wrapperClass="lg:w-72"
+            wrapperClass="w-full sm:w-72"
+            class="rounded-full"
             placeholder={t("orders.searchPlaceholder")}
             aria-label={t("common.search")}
             value={search()}
@@ -113,18 +115,35 @@ export default function OrdersList() {
               pushSearch(e.currentTarget.value);
             }}
           />
-          <Select
-            class="lg:w-44"
-            aria-label={t("orders.channel")}
-            value={params.get("channel")}
-            onChange={(channel) => params.set({ channel })}
-            options={[
-              { value: "", label: t("channel.all") },
-              { value: "web", label: t("channel.web") },
-              { value: "staff", label: t("channel.staff") },
-            ]}
-          />
-          <DateRange value={{ from: params.get("from"), to: params.get("to") }} onChange={(r) => params.set({ from: r.from, to: r.to })} />
+          <button
+            type="button"
+            aria-expanded={filtersOpen()}
+            aria-controls="order-filters"
+            onClick={() => setFiltersOpen((v) => !v)}
+            class="inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-sm font-medium ring-1 ring-border hover:bg-surface-2 aria-expanded:bg-ink aria-expanded:ring-transparent sm:ms-auto"
+          >
+            {t("common.filters")}
+            <Show when={activeFilters() > 0}>
+              <span class="grid size-5 place-items-center rounded-full bg-emerald text-[11px] font-bold text-white">{activeFilters()}</span>
+            </Show>
+            <IconFilter class="size-4" aria-hidden="true" />
+          </button>
+          <Show when={filtersOpen()}>
+            <div id="order-filters" class="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-3">
+              <Select
+                pill
+                aria-label={t("orders.channel")}
+                value={params.get("channel")}
+                onChange={(channel) => params.set({ channel })}
+                options={[
+                  { value: "", label: t("channel.all") },
+                  { value: "web", label: t("channel.web") },
+                  { value: "staff", label: t("channel.staff") },
+                ]}
+              />
+              <DateRange value={{ from: params.get("from"), to: params.get("to") }} onChange={(r) => params.set({ from: r.from, to: r.to })} />
+            </div>
+          </Show>
         </div>
         <QueryView query={query}>
           {(data) => (

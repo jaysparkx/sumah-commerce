@@ -14,7 +14,7 @@ import {
   IconProducts,
   IconWallet,
 } from "~/components/ui/icons";
-import { NavLink, NavList, navActiveClass, navLinkClass } from "./Sidebar";
+import { NavLink, NavList, navActiveClass, navLinkClass, ThemeSwitch } from "./Sidebar";
 
 interface QuickAction {
   label: DictKey;
@@ -43,13 +43,13 @@ export function BottomBar() {
     <>
       <nav
         aria-label={t("nav.mainMenu")}
-        class="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-surface/95 backdrop-blur md:hidden"
+        class="pb-safe fixed inset-x-0 bottom-0 z-30 flex rounded-t-[24px] bg-surface/95 shadow-[0_-8px_30px_-12px_rgb(16_24_40/0.18)] backdrop-blur md:hidden"
       >
-        <NavLink href="/" end class={tabClass} activeClass="!text-primary">
+        <NavLink href="/" end class={tabClass} activeClass="!text-text font-bold">
           <IconHome class="size-5" />
           {t("nav.home")}
         </NavLink>
-        <NavLink href="/orders" class={tabClass} activeClass="!text-primary">
+        <NavLink href="/orders" class={tabClass} activeClass="!text-text font-bold">
           <IconOrders class="size-5" />
           {t("nav.orders")}
         </NavLink>
@@ -57,13 +57,13 @@ export function BottomBar() {
           <button
             type="button"
             onClick={() => setQuickOpen(true)}
-            class="-mt-5 grid size-14 place-items-center rounded-full bg-primary text-primary-fg shadow-pop ring-4 ring-bg"
+            class="-mt-7 grid size-14 place-items-center rounded-full bg-ink shadow-pop ring-[6px] ring-surface"
             aria-label={t("nav.quickActions")}
           >
             <IconPlus class="size-6" />
           </button>
         </div>
-        <NavLink href="/products" class={tabClass} activeClass="!text-primary">
+        <NavLink href="/products" class={tabClass} activeClass="!text-text font-bold">
           <IconProducts class="size-5" />
           {t("nav.products")}
         </NavLink>
@@ -80,13 +80,13 @@ export function BottomBar() {
               <li>
                 <button
                   type="button"
-                  class="flex w-full flex-col items-center gap-2 rounded-card border border-border bg-surface-2 px-3 py-5 text-sm font-medium hover:border-border-strong"
+                  class="flex w-full flex-col items-center gap-2.5 rounded-[20px] bg-surface-2 px-3 py-5 text-sm font-medium hover:bg-surface-3"
                   onClick={() => {
                     setQuickOpen(false);
                     navigate(action.href);
                   }}
                 >
-                  <action.icon class="size-6 text-primary" />
+                  <span class="grid size-11 place-items-center rounded-full bg-ink"><action.icon class="size-5" /></span>
                   {t(action.label)}
                 </button>
               </li>
@@ -97,6 +97,9 @@ export function BottomBar() {
 
       <Sheet open={moreOpen()} onOpenChange={setMoreOpen} title={t("nav.more")}>
         <NavList onNavigate={() => setMoreOpen(false)} />
+        <div class="mt-5">
+          <ThemeSwitch />
+        </div>
         <Show when={can("sales")}>
           <NavLink href="/notifications" class={`${navLinkClass} mt-4`} activeClass={navActiveClass} onClick={() => setMoreOpen(false)}>
             <IconBell class="size-[18px]" />

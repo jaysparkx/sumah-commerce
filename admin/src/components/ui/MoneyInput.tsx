@@ -1,7 +1,7 @@
 import { createEffect, createSignal, createUniqueId, splitProps } from "solid-js";
 import type { Currency } from "~/api/types";
 import { MINOR_DIGITS, minorToInput, parseMoneyInput } from "~/lib/money";
-import { t } from "~/i18n";
+import { locale, t } from "~/i18n";
 import { controlClass, describedBy, Field } from "./Input";
 
 interface MoneyInputProps {
@@ -43,7 +43,7 @@ export function MoneyInput(props: MoneyInputProps) {
   };
 
   const error = () => props.error || (invalid() ? t("common.invalidNumber") : undefined);
-  const suffix = () => (local.currency === "USD" ? "$" : "د.ع");
+  const suffix = () => (local.currency === "USD" ? "$" : locale() === "ar" ? "د.ع" : "IQD");
 
   return (
     <Field id={id} label={props.label} hint={props.hint} error={error()} required={props.required} class={props.class}>

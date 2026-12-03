@@ -2,7 +2,7 @@ import { For, Show } from "solid-js";
 import type { OrderEvent } from "~/api/types";
 import { formatDateTime } from "~/lib/format";
 import { t } from "~/i18n";
-import { StatusBadge } from "~/components/ui/StatusBadge";
+import { StatusPill } from "~/components/ui/StatusPill";
 
 export function OrderTimeline(props: { events: OrderEvent[] }) {
   const sorted = () => [...props.events].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -17,9 +17,9 @@ export function OrderTimeline(props: { events: OrderEvent[] }) {
               <Show when={event.kind === "status" && event.toStatus}>
                 {(to) => (
                   <>
-                    <Show when={event.fromStatus}>{(from) => <StatusBadge status={from()} />}</Show>
+                    <Show when={event.fromStatus}>{(from) => <StatusPill status={from()} />}</Show>
                     <span class="text-muted rtl:rotate-180" aria-hidden="true">→</span>
-                    <StatusBadge status={to()} />
+                    <StatusPill status={to()} />
                   </>
                 )}
               </Show>

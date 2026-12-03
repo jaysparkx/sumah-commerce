@@ -15,7 +15,7 @@ export function Chips(props: { options: ChipOption[]; value: string; onChange: (
             type="button"
             aria-pressed={props.value === opt.value}
             onClick={() => props.onChange(opt.value)}
-            class="h-8 rounded-full border border-border bg-surface px-3 text-sm text-muted transition-colors hover:text-text aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-fg"
+            class="h-9 rounded-full bg-surface px-3.5 text-sm font-medium text-muted ring-1 ring-border transition-colors hover:text-text aria-pressed:bg-ink aria-pressed:ring-transparent"
           >
             {opt.label}
           </button>

@@ -70,7 +70,7 @@ export default function Inventory() {
     { header: t("products.sku"), cell: (i) => <span class="text-muted" dir="ltr">{i.sku || "—"}</span> },
     { header: t("products.cost"), numeric: true, cell: (i) => formatMoney(i.cost, storeCurrency()) },
     { header: t("products.lowStock"), numeric: true, cell: (i) => formatNumber(i.lowStockThreshold) },
-    { header: t("products.available"), numeric: true, cell: (i) => <StockBadge item={i} /> },
+    { header: t("products.available"), numeric: true, cell: (i) => <StockBadge item={i} />, sortValue: (i) => i.available },
     { header: "", cell: actions },
   ];
 
@@ -90,7 +90,7 @@ export default function Inventory() {
     <>
       <PageHeader title={t("inventory.title")} />
       <Card padded={false}>
-        <div class="flex flex-col gap-3 border-b border-border p-4 md:flex-row md:items-center">
+        <div class="flex flex-col gap-3 px-4 py-4 md:px-6 md:flex-row md:items-center">
           <Input
             type="search"
             wrapperClass="md:w-72"

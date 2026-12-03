@@ -1,20 +1,25 @@
 import { A, useNavigate } from "@solidjs/router";
 import { createSignal, For, Show } from "solid-js";
 import { api } from "~/api/client";
-import { ORDER_STATUSES, type Dashboard as DashboardData, type DashboardRange } from "~/api/types";
+import type { Dashboard as DashboardData, DashboardRange } from "~/api/types";
 import { createQuery } from "~/lib/query";
 import { formatCompact, formatMoney } from "~/lib/money";
-import { formatDay, formatNumber, formatRelative } from "~/lib/format";
+import { formatDay, formatNumber } from "~/lib/format";
 import { me } from "~/lib/session";
 import { t } from "~/i18n";
+import { Badge } from "~/components/ui/Badge";
 import { Card, CardHeader, PageHeader } from "~/components/ui/Card";
 import { ErrorState } from "~/components/ui/EmptyState";
-import { StatusBadge, STATUS_TONE } from "~/components/ui/StatusBadge";
-import { Badge } from "~/components/ui/Badge";
-import { TabStrip } from "~/components/ui/Tabs";
+import { KpiCard, KpiSkeletonGrid } from "~/components/ui/KpiCard";
+import { Select } from "~/components/ui/Select";
+import { STATUS_COLOR } from "~/components/ui/StatusPill";
 import { Thumb } from "~/components/ui/Table";
-import { TrendChart } from "~/components/charts/TrendChart";
-import { KpiCard, KpiSkeletonGrid } from "./KpiCard";
+import { IconCustomers, IconOrders, IconReports, IconWallet } from "~/components/ui/icons";
+import { AreaChart } from "~/components/charts/AreaChart";
+import { FunnelChart } from "~/components/charts/FunnelChart";
+import { GaugeCard } from "~/components/charts/GaugeCard";
+import { completionRatio, funnel, halfDelta } from "./metrics";
+import { RecentOrders } from "./RecentOrders";
 
 const RANGES: DashboardRange[] = ["today", "7d", "30d", "month"];
 
@@ -25,107 +30,108 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        title={t("dash.greeting", { name: me()?.user.name ?? "" })}
-        description={t("dash.revenueNote")}
-        actions={
-          <TabStrip
-            variant="pill"
-            aria-label={t("dash.title")}
-            value={range()}
-            onChange={(v) => setRange(v as DashboardRange)}
-            items={RANGES.map((r) => ({ value: r, label: t(`range.${r}`) }))}
-          />
-        }
-      />
+      <PageHeader title={t("dash.greeting", { name: me()?.user.name ?? "" })} description={t("dash.revenueNote")} />
       <Show when={!query.error()} fallback={<ErrorState message={query.error()?.message} onRetry={query.refetch} />}>
         <Show when={query.data()} fallback={<KpiSkeletonGrid />}>
-          {(d) => <DashboardBody data={d()} onOrder={(id) => navigate(`/orders?id=${id}`)} />}
+          {(d) => <DashboardBody data={d()} range={range()} onRange={setRange} onOrder={(id) => navigate(`/orders?id=${id}`)} />}
         </Show>
       </Show>
     </>
   );
 }
 
-function DashboardBody(props: { data: DashboardData; onOrder: (id: string) => void }) {
+function DashboardBody(props: { data: DashboardData; range: DashboardRange; onRange: (r: DashboardRange) => void; onOrder: (id: string) => void }) {
   const money = (v: number) => formatMoney(v, props.data.currency);
   const k = () => props.data.kpis;
+  const over = () => t("dash.over", { range: t(`range.${props.range}`) });
+  const c = () => props.data.statusCounts;
+  const closedOut = () => (c().cancelled ?? 0) + (c().rejected ?? 0) + (c().returned ?? 0);
+
   return (
     <div class="space-y-5">
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label={t("kpi.revenue")} value={money(k().revenue)} />
-        <KpiCard label={t("kpi.orders")} value={formatNumber(k().orders)} />
-        <KpiCard label={t("kpi.avgOrderValue")} value={money(k().avgOrderValue)} />
-        <KpiCard label={t("kpi.grossProfit")} value={money(k().grossProfit)} />
-        <KpiCard label={t("kpi.expenses")} value={money(k().expenses)} />
-        <KpiCard label={t("kpi.netProfit")} value={money(k().netProfit)} tone={k().netProfit < 0 ? "negative" : "positive"} />
-        <KpiCard label={t("kpi.newCustomers")} value={formatNumber(k().newCustomers)} />
-        <KpiCard label={t("kpi.pendingOrders")} value={formatNumber(k().pendingOrders)} tone={k().pendingOrders > 0 ? "negative" : "default"} />
+      <div class="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <KpiCard label={t("kpi.revenue")} value={money(k().revenue)} icon={IconReports} tone="emerald" href="/reports"
+          delta={halfDelta(props.data.series, "revenue")} deltaHint={t("dash.vsFirstHalf")} footer={over()} />
+        <KpiCard label={t("kpi.orders")} value={formatNumber(k().orders)} icon={IconOrders} tone="sky" href="/orders"
+          delta={halfDelta(props.data.series, "orders")} deltaHint={t("dash.vsFirstHalf")} footer={over()} />
+        <KpiCard label={t("kpi.netProfit")} value={money(k().netProfit)} icon={IconWallet} tone="amber" href="/reports"
+          valueTone={k().netProfit < 0 ? "negative" : "default"} footer={over()} />
+        <KpiCard label={t("kpi.pendingOrders")} value={formatNumber(k().pendingOrders)} icon={IconCustomers} tone="rose" href="/orders?status=pending"
+          footer={over()} />
       </div>
 
-      <div class="grid gap-5 xl:grid-cols-3">
-        <Card class="xl:col-span-2">
-          <CardHeader title={t("dash.trend")} />
+      <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Card>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-[17px] font-bold">{t("dash.overview")}</h2>
+              <p class="mt-3 truncate text-[34px] leading-tight font-bold tracking-tight tabular-nums">{money(k().revenue)}</p>
+            </div>
+            <Select
+              pill
+              aria-label={t("dash.title")}
+              value={props.range}
+              onChange={(v) => props.onRange(v as DashboardRange)}
+              options={RANGES.map((r) => ({ value: r, label: t(`range.${r}`) }))}
+            />
+          </div>
+          <dl class="mt-3 mb-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <For
+              each={[
+                [t("kpi.avgOrderValue"), money(k().avgOrderValue)],
+                [t("kpi.grossProfit"), money(k().grossProfit)],
+                [t("kpi.expenses"), money(k().expenses)],
+                [t("kpi.newCustomers"), formatNumber(k().newCustomers)],
+              ]}
+            >
+              {([label, value]) => (
+                <div>
+                  <dt class="text-xs text-muted">{label}</dt>
+                  <dd class="font-bold tabular-nums">{value}</dd>
+                </div>
+              )}
+            </For>
+          </dl>
           <Show when={props.data.series.length > 0} fallback={<p class="py-16 text-center text-sm text-muted">{t("dash.noData")}</p>}>
-            <TrendChart
-              points={props.data.series.map((s) => ({ label: formatDay(s.date), line: s.revenue, bar: s.orders }))}
-              lineLabel={t("common.revenue")}
-              barLabel={t("common.orders")}
-              formatLine={money}
-              formatLineAxis={(v) => formatCompact(v, props.data.currency)}
+            <AreaChart
+              ariaLabel={t("dash.trend")}
+              points={props.data.series.map((s) => ({ label: formatDay(s.date), value: s.revenue, sub: `${t("kpi.orders")}: ${formatNumber(s.orders)}` }))}
+              format={money}
+              formatAxis={(v) => formatCompact(v, props.data.currency)}
             />
           </Show>
         </Card>
-        <Card>
-          <CardHeader title={t("dash.statusCounts")} />
-          <ul class="space-y-2">
-            <For each={ORDER_STATUSES}>
-              {(status) => (
-                <li>
-                  <A href={`/orders?status=${status}`} class="flex items-center justify-between rounded-lg px-2 py-1.5 hover:bg-surface-2">
-                    <StatusBadge status={status} />
-                    <Badge tone={STATUS_TONE[status]} class="tabular-nums">{formatNumber(props.data.statusCounts[status] ?? 0)}</Badge>
-                  </A>
-                </li>
-              )}
-            </For>
-          </ul>
-        </Card>
+        <GaugeCard
+          title={t("dash.completion")}
+          label={t("dash.completionHint")}
+          ratio={completionRatio(c())}
+          tiles={[
+            { label: t("status.delivered"), value: formatNumber(c().delivered ?? 0), color: STATUS_COLOR.delivered },
+            { label: t("status.pending"), value: formatNumber(c().pending ?? 0), color: STATUS_COLOR.pending },
+            { label: t("dash.closedOut"), value: formatNumber(closedOut()), color: STATUS_COLOR.cancelled },
+          ]}
+        />
       </div>
 
-      <div class="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-        <Card class="xl:col-span-1">
-          <CardHeader title={t("dash.recentOrders")} action={<A href="/orders" class="text-sm font-medium text-link hover:underline">{t("common.viewAll")}</A>} />
-          <ul class="-mx-2 divide-y divide-border">
-            <For each={props.data.recentOrders} fallback={<li class="py-8 text-center text-sm text-muted">{t("orders.empty")}</li>}>
-              {(o) => (
-                <li>
-                  <button type="button" class="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-start hover:bg-surface-2" onClick={() => props.onOrder(o.id)}>
-                    <div class="min-w-0 flex-1">
-                      <p class="truncate text-sm font-medium">#{o.number} · {o.customerName}</p>
-                      <p class="text-xs text-muted">{formatRelative(o.createdAt)} · {o.governorate}</p>
-                    </div>
-                    <div class="flex flex-col items-end gap-1">
-                      <span class="text-sm font-medium tabular-nums">{formatMoney(o.total, o.currency)}</span>
-                      <StatusBadge status={o.status} />
-                    </div>
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
+      <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Card>
+          <CardHeader title={t("dash.funnel")} description={t("dash.funnelHint")} />
+          <FunnelChart
+            ariaLabel={t("dash.funnel")}
+            stages={funnel(c()).map((s) => ({ label: t(`status.${s.step}`), count: formatNumber(s.reached), percent: s.percent }))}
+          />
         </Card>
         <Card>
           <CardHeader title={t("dash.topProducts")} />
-          <ul class="space-y-3">
+          <ul class="space-y-3.5">
             <For each={props.data.topProducts} fallback={<li class="py-8 text-center text-sm text-muted">{t("dash.noData")}</li>}>
               {(p, i) => (
                 <li class="flex items-center gap-3">
                   <span class="w-4 text-xs text-muted tabular-nums">{i() + 1}</span>
                   <Thumb src={p.image} />
-                  <A href={`/products/${p.productId}`} class="min-w-0 flex-1 truncate text-sm hover:underline">{p.title}</A>
+                  <A href={`/products/${p.productId}`} class="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{p.title}</A>
                   <div class="text-end">
-                    <p class="text-sm font-medium tabular-nums">{money(p.revenue)}</p>
+                    <p class="text-sm font-bold tabular-nums">{money(p.revenue)}</p>
                     <p class="text-xs text-muted">{t("orders.items", { n: formatNumber(p.quantity) })}</p>
                   </div>
                 </li>
@@ -133,23 +139,26 @@ function DashboardBody(props: { data: DashboardData; onOrder: (id: string) => vo
             </For>
           </ul>
         </Card>
-        <Card>
-          <CardHeader title={t("dash.lowStock")} action={<A href="/inventory?low=1" class="text-sm font-medium text-link hover:underline">{t("common.viewAll")}</A>} />
-          <ul class="divide-y divide-border">
-            <For each={props.data.lowStock} fallback={<li class="py-8 text-center text-sm text-muted">{t("inventory.empty")}</li>}>
-              {(item) => (
-                <li class="flex items-center justify-between gap-3 py-2.5">
-                  <div class="min-w-0">
-                    <p class="truncate text-sm">{item.productTitle}</p>
-                    <p class="truncate text-xs text-muted">{item.variantTitle}</p>
-                  </div>
-                  <Badge tone={item.available <= 0 ? "danger" : "warning"}>{t("dash.left", { n: formatNumber(item.available) })}</Badge>
-                </li>
-              )}
-            </For>
-          </ul>
-        </Card>
       </div>
+
+      <RecentOrders orders={props.data.recentOrders} onOrder={props.onOrder} />
+
+      <Card>
+        <CardHeader title={t("dash.lowStock")} action={<A href="/inventory?low=1" class="text-sm font-medium text-link hover:underline">{t("common.viewAll")}</A>} />
+        <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <For each={props.data.lowStock} fallback={<li class="py-6 text-center text-sm text-muted sm:col-span-2 xl:col-span-3">{t("inventory.empty")}</li>}>
+            {(item) => (
+              <li class="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium">{item.productTitle}</p>
+                  <p class="truncate text-xs text-muted">{item.variantTitle}</p>
+                </div>
+                <Badge tone={item.available <= 0 ? "danger" : "warning"}>{t("dash.left", { n: formatNumber(item.available) })}</Badge>
+              </li>
+            )}
+          </For>
+        </ul>
+      </Card>
     </div>
   );
 }

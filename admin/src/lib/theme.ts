@@ -7,8 +7,7 @@ const initial: Theme = document.documentElement.dataset.theme === "dark" ? "dark
 const [theme, setThemeSignal] = createSignal<Theme>(initial);
 export { theme };
 
-export function toggleTheme(): void {
-  const next: Theme = theme() === "dark" ? "light" : "dark";
+export function setTheme(next: Theme): void {
   setThemeSignal(next);
   document.documentElement.dataset.theme = next;
   try {
@@ -17,3 +16,5 @@ export function toggleTheme(): void {
     /* storage unavailable */
   }
 }
+
+export const toggleTheme = () => setTheme(theme() === "dark" ? "light" : "dark");
