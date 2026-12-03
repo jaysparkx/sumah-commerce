@@ -1,0 +1,290 @@
+// SUMAH storefront script: cart (localStorage), product variants, checkout, platform forms.
+// No framework, no build step. Prices and totals always come from the server.
+(() => {
+  "use strict";
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const KEY = "sumah-cart:" + location.host;
+  const ICONS = {
+    truck: "M3 7h11v8H3zM14 10h4l3 3v2h-7zM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
+    shield: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4",
+    cash: "M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10v.01M18 14v.01",
+    star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
+    clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+    phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+  };
+
+  const api = async (path, body) => {
+    const res = await fetch(path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "sumah" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "same-origin",
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data.error && data.error.message) || "تعذّر إكمال الطلب. حاول مرة أخرى.");
+    return data;
+  };
+
+  const toast = (text) => {
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    el.textContent = text;
+    document.body.append(el);
+    setTimeout(() => el.remove(), 2600);
+  };
+
+  // ---------- icons ----------
+  $$("[data-icon]").forEach((el) => {
+    const d = ICONS[el.dataset.icon] || ICONS.star;
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  });
+
+  // ---------- cart state ----------
+  const cart = {
+    read() {
+      try {
+        const lines = JSON.parse(localStorage.getItem(KEY) || "[]");
+        return Array.isArray(lines) ? lines.filter((l) => l && l.variantId && l.quantity > 0) : [];
+      } catch {
+        return [];
+      }
+    },
+    write(lines) {
+      localStorage.setItem(KEY, JSON.stringify(lines));
+      renderCount();
+    },
+    add(variantId, quantity) {
+      const lines = cart.read();
+      const line = lines.find((l) => l.variantId === variantId);
+      if (line) line.quantity = Math.min(100, line.quantity + quantity);
+      else lines.push({ variantId, quantity });
+      cart.write(lines);
+    },
+    set(variantId, quantity) {
+      cart.write(cart.read().map((l) => (l.variantId === variantId ? { ...l, quantity } : l)).filter((l) => l.quantity > 0));
+    },
+    clear() {
+      localStorage.removeItem(KEY);
+      renderCount();
+    },
+  };
+
+  function renderCount() {
+    const count = cart.read().reduce((sum, l) => sum + l.quantity, 0);
+    $$("[data-cart-count]").forEach((el) => {
+      el.textContent = String(count);
+      el.hidden = count === 0;
+    });
+  }
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const currency = document.body.dataset.currency || "IQD";
+  const fmt = (minor) => {
+    if (currency === "USD") return "$" + (minor / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return minor.toLocaleString("en-US") + " د.ع";
+  };
+
+  const lineHtml = (l, editable) => `
+    <div class="line">
+      ${l.image ? `<img src="${esc(l.image)}" alt="">` : `<span class="ph"></span>`}
+      <div class="line-info"><strong>${esc(l.productTitle)}</strong>
+        ${l.variantTitle ? `<span class="muted small">${esc(l.variantTitle)}</span>` : ""}
+        ${editable ? `<div class="line-qty"><button type="button" data-set="${l.variantId}" data-q="${l.quantity - 1}" aria-label="أقل">−</button><span>${l.quantity}</span><button type="button" data-set="${l.variantId}" data-q="${l.quantity + 1}" aria-label="أكثر">+</button><button type="button" class="remove" data-set="${l.variantId}" data-q="0">حذف</button></div>` : `<span class="muted small">× ${l.quantity}</span>`}
+        ${l.ok ? "" : `<span class="warn">الكمية المتوفرة ${l.available} فقط</span>`}
+      </div>
+      <strong>${fmt(l.lineTotal)}</strong>
+    </div>`;
+
+  // ---------- drawer ----------
+  const drawer = $("[data-cart]");
+  async function renderDrawer() {
+    const lines = cart.read();
+    const body = $("[data-cart-lines]");
+    if (!lines.length) {
+      body.innerHTML = `<p class="muted">السلة فارغة.</p>`;
+      $("[data-cart-subtotal]").textContent = "—";
+      return;
+    }
+    try {
+      const q = await api("/api/v1/store/quote", { lines });
+      // Drop lines the server no longer recognises.
+      if (q.lines.length !== lines.length) cart.write(q.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })));
+      body.innerHTML = q.lines.map((l) => lineHtml(l, true)).join("") || `<p class="muted">السلة فارغة.</p>`;
+      $("[data-cart-subtotal]").textContent = fmt(q.subtotal);
+    } catch (e) {
+      body.innerHTML = `<p class="form-error">${esc(e.message)}</p>`;
+    }
+  }
+  const openDrawer = () => {
+    if (!drawer) return;
+    drawer.hidden = false;
+    document.body.style.overflow = "hidden";
+    renderDrawer();
+    $(".icon-btn", drawer)?.focus();
+  };
+  const closeDrawer = () => {
+    if (!drawer) return;
+    drawer.hidden = true;
+    document.body.style.overflow = "";
+  };
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-cart-open],[data-cart-close],[data-set]");
+    if (!t) return;
+    if (t.matches("[data-cart-open]")) openDrawer();
+    else if (t.matches("[data-cart-close]")) closeDrawer();
+    else {
+      cart.set(t.dataset.set, Math.max(0, Math.min(100, Number(t.dataset.q))));
+      if (drawer && !drawer.hidden) renderDrawer();
+      if ($("[data-checkout]")) refreshSummary();
+    }
+  });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closeDrawer());
+
+  // ---------- product page ----------
+  const productForm = $("[data-product]");
+  if (productForm) {
+    const data = JSON.parse($("#product-data").textContent);
+    const qtyInput = $("input[name=qty]", productForm);
+    const selected = () => $$("fieldset.opt", productForm).map((fs) => $("input:checked", fs)?.value);
+    const current = () => {
+      const values = selected();
+      return data.variants.find((v) => v.values.length === values.length && v.values.every((x, i) => x === values[i]));
+    };
+    const update = () => {
+      const v = current();
+      const stock = $("[data-stock]");
+      const add = $("[data-add]");
+      if (!v) {
+        stock.textContent = "غير متوفر بهذه الخيارات";
+        stock.className = "stock out";
+        add.disabled = true;
+        return;
+      }
+      $("[data-price]").textContent = v.price;
+      $("[data-compare]").textContent = v.compare || "";
+      const out = v.available <= 0;
+      stock.textContent = out ? "نفدت الكمية" : v.available <= 5 ? `متبقي ${v.available} فقط` : "متوفر";
+      stock.className = "stock" + (out ? " out" : "");
+      add.disabled = out || add.hasAttribute("data-closed");
+    };
+    if ($("[data-add]").disabled) $("[data-add]").setAttribute("data-closed", "");
+    productForm.addEventListener("change", update);
+    $$("[data-qty]", productForm).forEach((b) =>
+      b.addEventListener("click", () => {
+        qtyInput.value = String(Math.max(1, Math.min(100, Number(qtyInput.value || 1) + Number(b.dataset.qty))));
+      }),
+    );
+    productForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = current();
+      if (!v) return;
+      cart.add(v.id, Math.max(1, Math.min(100, Number(qtyInput.value) || 1)));
+      toast("تمت الإضافة إلى السلة");
+      openDrawer();
+    });
+    update();
+    $$("[data-thumb]").forEach((b) => b.addEventListener("click", () => ($("[data-gallery-main]").src = b.dataset.thumb)));
+  }
+
+  // ---------- checkout ----------
+  const checkoutRoot = $("[data-checkout]");
+  let promoCode = "";
+  async function refreshSummary() {
+    const lines = cart.read();
+    const target = $("[data-summary-lines]");
+    if (!lines.length) {
+      target.innerHTML = `<p class="muted">السلة فارغة. <a href="/products">تسوّق الآن</a></p>`;
+      $("[data-submit]").disabled = true;
+      return;
+    }
+    const governorate = $("select[name=governorate]").value || undefined;
+    try {
+      const q = await api("/api/v1/store/quote", { lines, promoCode: promoCode || undefined, governorate });
+      target.innerHTML = q.lines.map((l) => lineHtml(l, true)).join("");
+      $("[data-sum-subtotal]").textContent = fmt(q.subtotal);
+      $("[data-sum-discount]").textContent = q.discount ? "−" + fmt(q.discount) : "—";
+      $("[data-sum-delivery]").textContent = governorate ? fmt(q.deliveryFee) : "اختر المحافظة";
+      $("[data-sum-total]").textContent = fmt(q.total);
+      $("[data-promo-msg]").textContent = q.promo ? q.promo.message : "";
+      $("[data-submit]").disabled = !q.acceptingOrders || q.lines.some((l) => !l.ok);
+    } catch (e) {
+      target.innerHTML = `<p class="form-error">${esc(e.message)}</p>`;
+    }
+  }
+  if (checkoutRoot) {
+    const form = $("[data-checkout-form]");
+    const error = $("[data-error]", form);
+    let key = sessionStorage.getItem(KEY + ":key") || crypto.randomUUID();
+    sessionStorage.setItem(KEY + ":key", key);
+    $("select[name=governorate]").addEventListener("change", refreshSummary);
+    $("[data-promo-apply]").addEventListener("click", () => {
+      promoCode = $("[data-promo]").value.trim();
+      refreshSummary();
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const submit = $("[data-submit]");
+      submit.disabled = true;
+      submit.textContent = "جارٍ إرسال الطلب…";
+      try {
+        const res = await api("/api/v1/store/checkout", {
+          customerName: fd.get("customerName"),
+          phone: fd.get("phone"),
+          governorate: fd.get("governorate"),
+          address: fd.get("address"),
+          notes: fd.get("notes") || "",
+          lines: cart.read(),
+          promoCode: promoCode || undefined,
+          idempotencyKey: key,
+        });
+        cart.clear();
+        sessionStorage.removeItem(KEY + ":key");
+        location.href = res.trackingUrl;
+      } catch (err) {
+        error.textContent = err.message;
+        error.hidden = false;
+        submit.disabled = false;
+        submit.textContent = "تأكيد الطلب — الدفع عند الاستلام";
+        refreshSummary();
+      }
+    });
+    refreshSummary();
+  }
+
+  // ---------- platform forms ----------
+  const formJson = (form) => Object.fromEntries(new FormData(form).entries());
+  const signup = $("[data-signup]");
+  signup?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const error = $("[data-error]", signup);
+    error.hidden = true;
+    try {
+      const res = await api("/api/v1/platform/signup", formJson(signup));
+      location.href = res.adminUrl;
+    } catch (err) {
+      error.textContent = err.message;
+      error.hidden = false;
+    }
+  });
+  const portal = $("[data-portal-login]");
+  portal?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const error = $("[data-error]", portal);
+    error.hidden = true;
+    try {
+      const res = await api("/api/v1/platform/login", formJson(portal));
+      location.href = res.next;
+    } catch (err) {
+      error.textContent = err.message;
+      error.hidden = false;
+    }
+  });
+
+  $$("[data-autosubmit]").forEach((el) => el.addEventListener("change", () => el.form.submit()));
+  renderCount();
+})();

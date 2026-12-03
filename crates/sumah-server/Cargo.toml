@@ -1,0 +1,37 @@
+[package]
+name = "sumah-server"
+description = "SUMAH Commerce server: JSON API, storefront HTML, Core integration."
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "sumah"
+path = "src/main.rs"
+
+[dependencies]
+sumah-domain = { path = "../sumah-domain" }
+anyhow = "1"
+argon2 = "0.5"
+askama = "0.14"
+axum = { version = "0.8", features = ["multipart", "macros"] }
+axum-extra = { version = "0.10", features = ["cookie"] }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "chrono", "json", "macros", "migrate"] }
+subtle = "2"
+thiserror = "2"
+time = "0.3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "fs"] }
+tower-http = { version = "0.6", features = ["fs", "compression-gzip", "compression-br", "trace", "set-header", "limit"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

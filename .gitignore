@@ -1,0 +1,10 @@
+/target
+/data
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+admin/node_modules
+admin/dist
+crates/sumah-server/static/fonts/

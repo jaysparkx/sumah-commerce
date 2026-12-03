@@ -1,0 +1,8 @@
+[package]
+name = "sumah-domain"
+description = "Pure business rules for SUMAH Commerce: money, order state machine, pricing, Iraqi phone/governorates."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

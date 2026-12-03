@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}تتبع الطلب #{{ number }} — {{ shell.store_name }}{% endblock %}
+{% block content %}
+<section class="wrap block narrow">
+  <div class="panel">
+    <h1 class="page-title">طلب رقم #{{ number }}</h1>
+    <p class="status-now">الحالة: <strong>{{ status_label }}</strong></p>
+    {% if let Some(t) = terminal %}<p class="notice">هذا الطلب {{ t }}.</p>{% else %}
+    <ol class="steps">{% for (label, done, date) in steps %}<li class="{% if *done %}done{% endif %}"><span class="dot"></span><span>{{ label }}</span><small>{{ date }}</small></li>{% endfor %}</ol>{% endif %}
+    <ul class="lines">{% for (name, qty) in lines %}<li><span>{{ name }}</span><span>× {{ qty }}</span></li>{% endfor %}</ul>
+    <div class="row total"><span>المبلغ عند الاستلام</span><strong>{{ total }}</strong></div>
+    <p class="muted small">احتفظ بهذا الرابط لمتابعة طلبك.</p>
+  </div>
+</section>
+{% endblock %}

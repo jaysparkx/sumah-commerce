@@ -1,0 +1,12 @@
+Brand catalog photo credits (Wikimedia Commons)
+The photos were resized and converted to WebP; the corresponding license remains in effect.
+
+iphone.webp: Kyu3 — https://commons.wikimedia.org/wiki/File:IPhone_15_Pro.jpg — https://creativecommons.org/licenses/by-sa/4.0/
+macbook.webp: KKPCW (Kyu3) — https://commons.wikimedia.org/wiki/File:Macbook_Air_15_inch_-_1.jpg — https://creativecommons.org/licenses/by-sa/4.0/
+dualshock.webp: Evan-Amos — https://commons.wikimedia.org/wiki/File:PlayStation-DualShock.jpg — Public domain
+dell-monitor.webp: Takuya Oikawa — https://commons.wikimedia.org/wiki/File:Dell_monitor_and_keyboard.jpg — https://creativecommons.org/licenses/by-sa/2.0/
+airpods.webp: Aconcagua — https://commons.wikimedia.org/wiki/File:AirPods_Pro_case.jpg — https://creativecommons.org/licenses/by-sa/4.0/
+magsafe.webp: Raimond Spekking — https://commons.wikimedia.org/wiki/File:Apple_60W_MagSafe_Power_Adapter_(A1344)-0523.jpg — https://creativecommons.org/licenses/by-sa/4.0/
+switch-console.webp: Evan-Amos — https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Console-Docked-wJoyConRB.jpg — Public domain
+xbox-one-s.webp: Evan-Amos — https://commons.wikimedia.org/wiki/File:Microsoft-Xbox-One-S-Console-BL.jpg — Public domain
+switch-pro-controller.webp: Evan-Amos — https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Pro-Controller-BR-2.jpg — Public domain

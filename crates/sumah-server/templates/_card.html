@@ -1,0 +1,6 @@
+<a class="card" href="{{ c.href }}">
+  <div class="card-img">{% if let Some(img) = c.image %}<img src="{{ img }}" alt="{{ c.title }}" loading="lazy">{% else %}<span class="ph"></span>{% endif %}
+  {% if !c.in_stock %}<span class="tag tag-out">نفد</span>{% else %}{% if c.compare.is_some() %}<span class="tag">تخفيض</span>{% endif %}{% endif %}</div>
+  <div class="card-body"><h3>{{ c.title }}</h3>
+    <p class="price">{{ c.price }}{% if let Some(old) = c.compare %} <s>{{ old }}</s>{% endif %}</p></div>
+</a>

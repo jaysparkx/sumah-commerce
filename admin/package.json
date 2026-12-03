@@ -1,0 +1,28 @@
+{
+  "name": "sumah-admin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json"
+  },
+  "dependencies": {
+    "@fontsource/tajawal": "^5.3.0",
+    "@kobalte/core": "^0.13.15",
+    "@solidjs/router": "^0.15.4",
+    "@thisbeyond/solid-dnd": "^0.7.5",
+    "lucide-solid": "^1.87.0",
+    "solid-js": "^1.9.20"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9",
+    "vite": "^7.3.8",
+    "vite-plugin-solid": "^2.11.17"
+  }
+}

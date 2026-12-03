@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}إتمام الطلب — {{ shell.store_name }}{% endblock %}
+{% block content %}
+<section class="wrap block checkout" data-checkout>
+  <form class="panel" data-checkout-form novalidate>
+    <h1 class="page-title">إتمام الطلب</h1>
+    <label>الاسم الكامل<input name="customerName" required maxlength="120" autocomplete="name"></label>
+    <label>رقم الهاتف<input name="phone" required inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX" autocomplete="tel"></label>
+    <label>المحافظة<select name="governorate" required><option value="">اختر المحافظة</option>{% for g in governorates %}<option>{{ g }}</option>{% endfor %}</select></label>
+    <label>العنوان بالتفصيل<textarea name="address" required maxlength="400" rows="3" placeholder="المنطقة، أقرب نقطة دالة، رقم الدار"></textarea></label>
+    <label>ملاحظات (اختياري)<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+    <p class="form-error" data-error role="alert" hidden></p>
+    <button class="btn btn-primary btn-lg btn-block" type="submit" data-submit {% if !shell.accepting_orders %}disabled{% endif %}>تأكيد الطلب — الدفع عند الاستلام</button>
+  </form>
+  <aside class="panel summary">
+    <h2>ملخص الطلب</h2>
+    <div data-summary-lines><p class="muted">جارٍ التحميل…</p></div>
+    <div class="promo"><input data-promo placeholder="رمز الخصم" aria-label="رمز الخصم" dir="ltr"><button type="button" class="btn btn-light" data-promo-apply>تطبيق</button></div>
+    <p class="small" data-promo-msg></p>
+    <div class="row"><span>المجموع</span><span data-sum-subtotal>—</span></div>
+    <div class="row"><span>الخصم</span><span data-sum-discount>—</span></div>
+    <div class="row"><span>التوصيل</span><span data-sum-delivery>اختر المحافظة</span></div>
+    <div class="row total"><span>الإجمالي</span><strong data-sum-total>—</strong></div>
+  </aside>
+</section>
+{% endblock %}

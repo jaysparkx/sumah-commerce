@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+{% if preview %}<div class="preview-flag">معاينة المسودة — غير منشورة</div>{% endif %}
+{% for section in sections %}
+{% match section %}
+{% when SectionView::Hero with { title, subtitle, image, cta_label, cta_href, centered } %}
+<section class="hero{% if *centered %} hero-center{% endif %}">
+  <div class="wrap hero-grid">
+    <div class="hero-text"><h1>{{ title }}</h1><p>{{ subtitle }}</p>{% if !cta_label.is_empty() %}<a class="btn btn-primary btn-lg" href="{{ cta_href }}">{{ cta_label }}</a>{% endif %}</div>
+    {% if let Some(img) = image %}<div class="hero-img"><img src="{{ img }}" alt=""></div>{% endif %}
+  </div>
+</section>
+{% when SectionView::Categories with { title, items } %}
+{% if !items.is_empty() %}<section class="wrap block"><h2 class="block-title">{{ title }}</h2>
+  <div class="cats">{% for cat in items %}<a class="cat" href="{{ cat.href }}"><span class="cat-img">{% if let Some(img) = cat.image %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}</span><span>{{ cat.name }}</span></a>{% endfor %}</div>
+</section>{% endif %}
+{% when SectionView::Products with { title, items, more_href } %}
+{% if !items.is_empty() %}<section class="wrap block"><div class="block-head"><h2 class="block-title">{{ title }}</h2><a href="{{ more_href }}">عرض الكل</a></div>
+  <div class="grid">{% for c in items %}{% include "_card.html" %}{% endfor %}</div></section>{% endif %}
+{% when SectionView::Banner with { title, text, image, cta_label, cta_href } %}
+<section class="wrap block"><div class="banner">{% if let Some(img) = image %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}
+  <div class="banner-text"><h2>{{ title }}</h2><p>{{ text }}</p>{% if !cta_label.is_empty() %}<a class="btn btn-light" href="{{ cta_href }}">{{ cta_label }}</a>{% endif %}</div></div></section>
+{% when SectionView::Features with { items } %}
+<section class="wrap block"><div class="features">{% for (icon, ftitle, ftext) in items %}
+  <div class="feature"><span class="feature-icon" data-icon="{{ icon }}"></span><div><strong>{{ ftitle }}</strong><p>{{ ftext }}</p></div></div>{% endfor %}</div></section>
+{% when SectionView::Testimonials with { title, items } %}
+<section class="wrap block"><h2 class="block-title">{{ title }}</h2><div class="quotes">{% for (name, quote) in items %}<figure class="quote"><blockquote>{{ quote }}</blockquote><figcaption>{{ name }}</figcaption></figure>{% endfor %}</div></section>
+{% when SectionView::Faq with { title, items } %}
+<section class="wrap block narrow"><h2 class="block-title">{{ title }}</h2>{% for (question, answer) in items %}<details class="faq"><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}</section>
+{% when SectionView::Text with { title, body } %}
+<section class="wrap block narrow prose"><h2 class="block-title">{{ title }}</h2><p>{{ body }}</p></section>
+{% endmatch %}
+{% endfor %}
+{% if sections.is_empty() %}<section class="wrap block"><p class="muted">المتجر قيد التجهيز.</p></section>{% endif %}
+{% endblock %}

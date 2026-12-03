@@ -1,0 +1,5 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اختر متجرك — سُمعة</title><link rel="stylesheet" href="/static/store.css?v={{ v }}"></head>
+<body class="font-tajawal platform"><main class="wrap block narrow"><div class="panel"><h1 class="page-title">اختر متجرك</h1>
+{% if sites.is_empty() %}<p class="muted">لا توجد متاجر مرتبطة بحسابك بعد.</p>{% endif %}
+<ul class="lines">{% for (url, name, host, ready) in sites %}<li><span><strong>{{ name }}</strong><br><small dir="ltr">{{ host }}</small></span>{% if *ready %}<a class="btn btn-primary" href="{{ url }}">فتح لوحة التحكم</a>{% else %}<span class="muted">قيد التجهيز</span>{% endif %}</li>{% endfor %}</ul>
+</div></main></body></html>

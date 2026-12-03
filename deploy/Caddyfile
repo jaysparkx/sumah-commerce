@@ -1,0 +1,6 @@
+# TLS for the platform host and every store subdomain. Wildcard certificates need a DNS
+# provider module; alternatively use on-demand TLS with an `ask` endpoint.
+{$SUMAH_STORE_DOMAIN}, *.{$SUMAH_STORE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy sumah:8080
+}
