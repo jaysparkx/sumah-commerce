@@ -23,6 +23,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together and [d
 
 ## Run locally
 
+**[docs/RUNNING.md](docs/RUNNING.md)** has the full step-by-step guide, a copy-paste setup prompt for AI coding assistants, and troubleshooting. Short version:
+
 Requirements: Rust (stable), Node 22, PostgreSQL 16.
 
 The database role must be a **normal role that owns the database**, not a superuser; the server refuses to start otherwise, because superusers bypass row-level security.
