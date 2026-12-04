@@ -15,12 +15,13 @@ services:
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
     volumes: [pgdata:/var/lib/postgresql/data, ./initdb:/docker-entrypoint-initdb.d:ro]
     healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 5s, retries: 30 }
-    networks: [internal]
+    networks:
+      internal: { aliases: [sumah-commerce-db] }
     restart: unless-stopped
   sumah:
     image: sumah-commerce:${IMAGE_TAG:-latest}
     environment:
-      DATABASE_URL: postgresql://sumah_app:${APP_DB_PASSWORD}@postgres:5432/sumah_commerce
+      DATABASE_URL: postgresql://sumah_app:${APP_DB_PASSWORD}@sumah-commerce-db:5432/sumah_commerce
       SUMAH_LISTEN: 0.0.0.0:3001
       SUMAH_STORE_DOMAIN: ${SUMAH_STORE_DOMAIN:?set SUMAH_STORE_DOMAIN}
       SUMAH_PLATFORM_HOST: ${SUMAH_PLATFORM_HOST:?set SUMAH_PLATFORM_HOST}
