@@ -9,6 +9,7 @@ use crate::{
     state::AppState,
     tenancy::Store,
 };
+use axum::body::Bytes;
 use axum::{
     extract::{Query, State},
     http::{header, HeaderMap, StatusCode},
@@ -62,32 +63,56 @@ pub async fn login(state: &AppState, store: &Store, username: &str, password: &s
     Some((token, user))
 }
 
+/// Revoke the Core-side store session (best effort; the local session is deleted regardless).
+pub async fn logout(state: &AppState, store_id: Uuid, token: &str) {
+    let _ = identity(state, "logout", json!({ "storeId": store_id, "token": token })).await;
+}
+
 pub async fn session(state: &AppState, store: &Store, token: &str) -> Option<CoreUser> {
     let value = identity(state, "session", json!({ "storeId": store.id, "token": token })).await?;
     serde_json::from_value(value).ok()
 }
 
 /// Refresh status / commerce flags of a managed store from Core's domain resolver.
+/// Core is authoritative: an unknown or mismatched mapping suspends the store, and when
+/// Core cannot be reached the storefront stays readable but new orders are refused.
 pub async fn refresh_entitlements(state: &AppState, store: &mut Store) {
     let Some(core) = state.config.core.as_ref() else { return };
     let url = format!("{}/internal/v1/domains?hostname={}", core.origin, store.hostname);
-    let Ok(response) = state.http.get(url).bearer_auth(&core.domain_key).send().await else {
-        return;
+    let response = match state.http.get(url).bearer_auth(&core.domain_key).send().await {
+        Ok(response) => response,
+        Err(error) => {
+            tracing::warn!(%error, "SUMAH Core domain resolution unavailable");
+            store.commerce_allowed = false;
+            return;
+        }
     };
     if response.status() == StatusCode::NOT_FOUND {
         store.status = "suspended".into();
         return;
     }
-    let Ok(value) = response.json::<Value>().await else { return };
-    if let Some(status) = value["status"].as_str() {
-        store.status = if status == "suspended" {
-            "suspended".into()
-        } else {
-            "active".into()
-        };
+    let value = match response.status().is_success() {
+        true => response.json::<Value>().await.ok(),
+        false => None,
+    };
+    let Some(value) = value else {
+        tracing::warn!("SUMAH Core domain resolution refused or malformed");
+        store.commerce_allowed = false;
+        return;
+    };
+    let same_store = value["id"].as_str().and_then(|id| Uuid::parse_str(id).ok()) == Some(store.id)
+        && value["hostname"].as_str() == Some(store.hostname.as_str());
+    if !same_store {
+        store.status = "suspended".into();
+        return;
     }
-    store.commerce_allowed = value["commerceAllowed"].as_bool().unwrap_or(store.commerce_allowed);
-    store.product_limit = value["productLimit"].as_i64().map(|n| n as i32);
+    store.status = if value["status"].as_str() == Some("suspended") {
+        "suspended".into()
+    } else {
+        "active".into()
+    };
+    store.commerce_allowed = value["commerceAllowed"].as_bool().unwrap_or(false);
+    store.product_limit = value["productLimit"].as_i64().map(|n| n.clamp(0, i64::from(i32::MAX)) as i32);
 }
 
 fn bearer_matches(headers: &HeaderMap, expected: &str) -> bool {
@@ -120,11 +145,15 @@ pub struct WorkspaceInput {
 }
 
 /// `POST /api/internal/v1/workspaces` — Core provisions a store. Idempotent.
-pub async fn provision(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<WorkspaceInput>) -> AppResult<Response> {
+/// The bearer key is checked before the body is parsed, so unauthenticated callers always
+/// get 403 and learn nothing about the payload schema.
+pub async fn provision(State(state): State<AppState>, headers: HeaderMap, body: Bytes) -> AppResult<Response> {
     let core = state.config.core.as_ref().ok_or_else(service_denied)?;
     if !bearer_matches(&headers, &core.provision_key) || headers.contains_key(header::ORIGIN) {
         return Err(service_denied());
     }
+    let input: WorkspaceInput = serde_json::from_slice(&body)
+        .map_err(|_| AppError::new(StatusCode::UNPROCESSABLE_ENTITY, "invalid_workspace", "invalid workspace"))?;
     let idempotency = headers.get("idempotency-key").and_then(|v| v.to_str().ok()).unwrap_or_default();
     if idempotency != input.store_id.to_string() {
         return Err(AppError::new(
@@ -137,6 +166,7 @@ pub async fn provision(State(state): State<AppState>, headers: HeaderMap, Json(i
     let reserved = ["store", "api", "admin", "auth", "www", "signal", "crumb", "new"];
     let name = input.name.trim();
     if !sumah_domain::text::is_valid_store_slug(&slug)
+        || input.hostname != state.config.store_hostname(&slug)
         || reserved.contains(&slug.as_str())
         || name.is_empty()
         || name.chars().count() > 120
@@ -218,15 +248,20 @@ pub async fn summaries(State(state): State<AppState>, headers: HeaderMap, Query(
         return Err(AppError::new(StatusCode::NOT_FOUND, "unknown_workspace", "unknown workspace"));
     };
     let mut tx = db::tenant_tx(&state.pool, query.store_id).await?;
+    // Core's contract: the period is a UTC calendar range; "completed" = delivered orders.
     let row: (i64, i64, i64, i64, i64, i64, bool) = sqlx::query_as(
-        "SELECT
+        "WITH period AS (
+           SELECT status, phone, total FROM orders
+            WHERE ($1::date IS NULL OR created_at >= ($1::date)::timestamp AT TIME ZONE 'UTC')
+              AND ($2::date IS NULL OR created_at < ($2::date + 1)::timestamp AT TIME ZONE 'UTC'))
+         SELECT
            (SELECT count(*) FROM products WHERE status <> 'archived'),
-           (SELECT count(*) FROM orders WHERE ($1::date IS NULL OR created_at::date >= $1) AND ($2::date IS NULL OR created_at::date <= $2)),
-           (SELECT count(*) FROM orders WHERE status = 'delivered' AND ($1::date IS NULL OR created_at::date >= $1) AND ($2::date IS NULL OR created_at::date <= $2)),
-           (SELECT count(DISTINCT phone) FROM orders WHERE ($1::date IS NULL OR created_at::date >= $1) AND ($2::date IS NULL OR created_at::date <= $2)),
-           (SELECT coalesce(sum(total),0)::bigint FROM orders WHERE status = 'delivered' AND ($1::date IS NULL OR created_at::date >= $1) AND ($2::date IS NULL OR created_at::date <= $2)),
+           (SELECT count(*) FROM period),
+           (SELECT count(*) FROM period WHERE status = 'delivered'),
+           (SELECT count(DISTINCT phone) FROM period),
+           (SELECT coalesce(sum(total),0)::bigint FROM period WHERE status = 'delivered'),
            (SELECT count(*) FROM variants WHERE NOT archived AND available <= low_stock_threshold),
-           (SELECT published IS NOT NULL FROM storefront_layouts LIMIT 1)",
+           EXISTS(SELECT 1 FROM storefront_layouts WHERE published IS NOT NULL)",
     )
     .bind(from)
     .bind(to)
@@ -236,7 +271,8 @@ pub async fn summaries(State(state): State<AppState>, headers: HeaderMap, Query(
     Ok(Json(json!({
         "storeId": query.store_id, "currency": currency, "products": row.0, "orders": row.1, "completed": row.2,
         "customers": row.3, "completedOrderValue": row.4, "lowStock": row.5, "onboarded": row.6, "published": row.6,
-        "asOf": chrono::Utc::now().to_rfc3339(),
+        // Core validates with z.iso.datetime(), which rejects "+00:00" offsets.
+        "asOf": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
     }))
     .into_response())
 }
@@ -298,9 +334,18 @@ pub struct AuthorizeQuery {
 }
 
 /// Portal host: `GET /api/auth/bridge/authorize` → one-time code back to the store.
-pub async fn bridge_authorize(State(state): State<AppState>, jar: CookieJar, Query(q): Query<AuthorizeQuery>) -> AppResult<Response> {
+pub async fn bridge_authorize(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    Query(q): Query<AuthorizeQuery>,
+) -> AppResult<Response> {
+    if state.config.core.is_none() || !is_platform_host(&state, &headers) {
+        return Err(AppError::not_found());
+    }
+    // No portal session: send the merchant to the portal login form on the landing page.
     let Some(portal_token) = jar.get(PORTAL_COOKIE).map(|c| c.value().to_string()) else {
-        return Ok(Redirect::to("/login").into_response());
+        return Ok(Redirect::to("/#login").into_response());
     };
     let value = identity(
         &state,
@@ -316,6 +361,24 @@ pub async fn bridge_authorize(State(state): State<AppState>, jar: CookieJar, Que
         q.state
     );
     Ok(([(header::REFERRER_POLICY, "no-referrer")], Redirect::to(&target)).into_response())
+}
+
+/// True when the request targets the platform (portal) host rather than a store host.
+pub fn is_platform_host(state: &AppState, headers: &HeaderMap) -> bool {
+    let Some(raw) = headers.get(header::HOST).and_then(|v| v.to_str().ok()) else {
+        return false;
+    };
+    let host = raw.rsplit_once(':').map_or(
+        raw,
+        |(name, port)| {
+            if port.bytes().all(|b| b.is_ascii_digit()) {
+                name
+            } else {
+                raw
+            }
+        },
+    );
+    host.eq_ignore_ascii_case(&state.config.platform_host)
 }
 
 fn bridge_failed() -> AppError {
@@ -366,7 +429,15 @@ pub struct PortalLogin {
 }
 
 /// Platform host: `POST /api/v1/platform/login` — merchant portal login via Core.
-pub async fn portal_login(State(state): State<AppState>, jar: CookieJar, Json(input): Json<PortalLogin>) -> AppResult<Response> {
+pub async fn portal_login(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    Json(input): Json<PortalLogin>,
+) -> AppResult<Response> {
+    if state.config.core.is_none() || !is_platform_host(&state, &headers) {
+        return Err(AppError::not_found());
+    }
     let mut body = json!({ "username": input.username.trim().to_lowercase(), "password": input.password, "remember": false });
     if let Some(otp) = input.otp.filter(|o| !o.is_empty()) {
         body["otp"] = json!(otp);

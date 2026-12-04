@@ -104,6 +104,15 @@ pub async fn create(State(state): State<AppState>, auth: Auth, Json(input): Json
         name: auth.actor_name(),
     };
     let id = orders::place(&state, &auth.store, input, Channel::Staff, Some(actor)).await?;
+    crate::audit::record_now(
+        &state,
+        &auth,
+        "order.create",
+        "order",
+        Some(id.to_string()),
+        json!({ "channel": "staff" }),
+    )
+    .await?;
     get(State(state), auth, Path(id)).await
 }
 
@@ -132,6 +141,15 @@ pub async fn transition(
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
     orders::transition(&mut tx, &auth.store, id, to, input.version, &actor, &input.note).await?;
     let order = orders::load(&state, &mut tx, &auth.store, id).await?;
+    crate::audit::record(
+        &mut tx,
+        &auth,
+        "order.status",
+        "order",
+        Some(id.to_string()),
+        json!({ "number": order["number"], "to": to.as_str(), "note": input.note }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(order))
 }
@@ -197,6 +215,15 @@ pub async fn patch(
     )
     .await?;
     let order = orders::load(&state, &mut tx, &auth.store, id).await?;
+    crate::audit::record(
+        &mut tx,
+        &auth,
+        "order.edit",
+        "order",
+        Some(id.to_string()),
+        json!({ "number": order["number"], "deliveryCost": input.delivery_cost, "extraCost": input.extra_cost, "address": input.address.is_some(), "notes": input.notes.is_some() }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(order))
 }

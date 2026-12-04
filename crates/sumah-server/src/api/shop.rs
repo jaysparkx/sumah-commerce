@@ -8,6 +8,7 @@ use crate::{
     db,
     error::{AppError, AppResult},
     provision,
+    rate_limit::{self, ClientIp},
     state::AppState,
     tenancy::Tenant,
 };
@@ -29,7 +30,16 @@ pub struct QuoteInput {
     governorate: Option<String>,
 }
 
-pub async fn quote(State(state): State<AppState>, Tenant(store): Tenant, Json(input): Json<QuoteInput>) -> AppResult<Json<Value>> {
+pub async fn quote(
+    State(state): State<AppState>,
+    Tenant(store): Tenant,
+    ClientIp(ip): ClientIp,
+    Json(input): Json<QuoteInput>,
+) -> AppResult<Json<Value>> {
+    state.limits.check(&format!("quote:{}:{ip}", store.id), rate_limit::QUOTE_PER_IP)?;
+    if input.lines.len() > 50 {
+        return Err(AppError::invalid("lines", "السلة كبيرة جداً."));
+    }
     // Drop lines for variants that no longer exist instead of failing the whole cart.
     let mut tx = db::tenant_tx(&state.pool, store.id).await?;
     let ids: Vec<Uuid> = input.lines.iter().map(|l| l.variant_id).collect();
@@ -61,7 +71,15 @@ pub async fn quote(State(state): State<AppState>, Tenant(store): Tenant, Json(in
     Ok(Json(serde_json::to_value(quote).map_err(anyhow::Error::from)?))
 }
 
-pub async fn checkout(State(state): State<AppState>, Tenant(store): Tenant, Json(input): Json<PlaceOrder>) -> AppResult<Json<Value>> {
+pub async fn checkout(
+    State(state): State<AppState>,
+    Tenant(store): Tenant,
+    ClientIp(ip): ClientIp,
+    Json(input): Json<PlaceOrder>,
+) -> AppResult<Json<Value>> {
+    state
+        .limits
+        .check(&format!("checkout:{}:{ip}", store.id), rate_limit::CHECKOUT_PER_IP)?;
     let id = orders::place(&state, &store, input, Channel::Web, None).await?;
     let mut tx = db::tenant_tx(&state.pool, store.id).await?;
     let (number, public_id): (i64, String) = sqlx::query_as("SELECT number, public_id FROM orders WHERE id = $1 AND store_id = $2")
@@ -108,7 +126,16 @@ pub async fn tracking_data(state: &AppState, store_id: Uuid, public_id: &str) ->
     }))
 }
 
-pub async fn track(State(state): State<AppState>, Tenant(store): Tenant, Path(public_id): Path<String>) -> AppResult<Json<Value>> {
+pub async fn track(
+    State(state): State<AppState>,
+    Tenant(store): Tenant,
+    ClientIp(ip): ClientIp,
+    Path(public_id): Path<String>,
+) -> AppResult<Json<Value>> {
+    // Tracking ids are unguessable; the limit stops enumeration attempts anyway.
+    state
+        .limits
+        .check(&format!("track:{}:{ip}", store.id), rate_limit::PUBLIC_READ_PER_IP)?;
     Ok(Json(tracking_data(&state, store.id, &public_id).await?))
 }
 
@@ -128,10 +155,11 @@ fn iqd() -> String {
     "IQD".into()
 }
 
-pub async fn signup(State(state): State<AppState>, Json(input): Json<SignupInput>) -> AppResult<Json<Value>> {
+pub async fn signup(State(state): State<AppState>, ClientIp(ip): ClientIp, Json(input): Json<SignupInput>) -> AppResult<Json<Value>> {
     if !state.config.open_signup {
         return Err(AppError::not_found());
     }
+    state.limits.check(&format!("signup:{ip}"), rate_limit::SIGNUP_PER_IP)?;
     let slug = input.slug.trim().to_lowercase();
     if !is_valid_store_slug(&slug) || ["www", "api", "admin", "store", "platform"].contains(&slug.as_str()) {
         return Err(AppError::invalid(

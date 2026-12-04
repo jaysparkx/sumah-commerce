@@ -18,6 +18,8 @@ pub struct Config {
     pub static_dir: PathBuf,
     pub demo: bool,
     pub open_signup: bool,
+    /// Trust the right-most X-Forwarded-For entry (set behind Caddy or another proxy).
+    pub trust_proxy: bool,
     pub core: Option<CoreConfig>,
 }
 
@@ -76,6 +78,7 @@ impl Config {
             static_dir: root.join("crates/sumah-server/static"),
             demo: flag("SUMAH_DEMO"),
             open_signup: flag("SUMAH_OPEN_SIGNUP"),
+            trust_proxy: flag("SUMAH_TRUST_PROXY"),
             core,
         })
     }

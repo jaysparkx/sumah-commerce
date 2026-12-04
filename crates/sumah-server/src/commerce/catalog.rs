@@ -133,6 +133,11 @@ pub async fn save_product(tx: &mut Tx, store: &Store, id: Option<Uuid>, input: P
     let product_id = match id {
         None => {
             if let Some(limit) = store.product_limit {
+                // Serialise product creation per store so two requests can't both pass the limit.
+                sqlx::query("SELECT 1 FROM stores WHERE id = $1 FOR UPDATE")
+                    .bind(store.id)
+                    .execute(&mut **tx)
+                    .await?;
                 let count: i64 = sqlx::query_scalar("SELECT count(*) FROM products WHERE store_id = $1 AND status <> 'archived'")
                     .bind(store.id)
                     .fetch_one(&mut **tx)

@@ -641,3 +641,19 @@ pub async fn media(State(state): State<AppState>, Tenant(store): Tenant, Path(fi
         Err(_) => StatusCode::NOT_FOUND.into_response(),
     }
 }
+
+#[derive(Deserialize)]
+pub struct LegacyTrackQuery {
+    q: Option<String>,
+}
+
+/// Old SUMAH Store tracking links were `/track?q=<order id>`; imported orders keep that id.
+pub async fn legacy_track(Query(query): Query<LegacyTrackQuery>) -> Response {
+    match query
+        .q
+        .filter(|q| !q.is_empty() && q.len() <= 40 && q.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_'))
+    {
+        Some(id) => axum::response::Redirect::permanent(&format!("/track/{id}")).into_response(),
+        None => not_found_page(),
+    }
+}

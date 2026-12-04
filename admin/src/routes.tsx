@@ -28,6 +28,7 @@ const Customers = page(() => import("./pages/customers/Customers"));
 const Promotions = page(() => import("./pages/promotions/Promotions"));
 const Delivery = page(() => import("./pages/delivery/DeliveryZones"));
 const Expenses = page(() => import("./pages/expenses/Expenses"));
+const Activity = page(() => import("./pages/activity/Activity"));
 const Reports = page(() => import("./pages/reports/Reports"));
 const Notifications = page(() => import("./pages/notifications/Notifications"));
 const Settings = page(() => import("./pages/settings/Settings"));
@@ -52,6 +53,7 @@ export const routes: RouteDefinition[] = [
       { path: "/promotions", component: guard("manager", Promotions) },
       { path: "/delivery", component: guard("manager", Delivery) },
       { path: "/expenses", component: guard("manager", Expenses) },
+      { path: "/activity", component: guard("manager", Activity) },
       { path: "/reports", component: guard("manager", Reports) },
       { path: "/notifications", component: guard("sales", Notifications) },
       { path: "/settings", component: guard("manager", Settings) },

@@ -4,6 +4,7 @@
 //! sumah serve       run the HTTP server (migrates first)
 //! sumah migrate     apply database migrations
 //! sumah seed-demo   create the demo stores with synthetic data
+//! sumah import-legacy --source URL [--media-dir DIR] [--dry-run]   import the previous SUMAH Store
 //! ```
 
 use sumah_server::{app, config, db, seed, state::AppState};
@@ -22,6 +23,15 @@ async fn main() -> anyhow::Result<()> {
             db::migrate(&pool).await?;
             seed::run(&AppState::new(config, pool)).await
         }
+        "import-legacy" => {
+            db::ensure_rls_applies(&pool).await?;
+            db::migrate(&pool).await?;
+            let args: Vec<String> = std::env::args().skip(2).collect();
+            let options = sumah_server::legacy::parse_args(&args)?;
+            let reports = sumah_server::legacy::run(&AppState::new(config, pool), options).await?;
+            println!("imported {} store(s)", reports.len());
+            Ok(())
+        }
         "serve" => {
             db::ensure_rls_applies(&pool).await?;
             db::migrate(&pool).await?;
@@ -35,7 +45,7 @@ async fn serve(state: AppState) -> anyhow::Result<()> {
     let listen = state.config.listen;
     let listener = tokio::net::TcpListener::bind(listen).await?;
     tracing::info!("SUMAH Commerce listening on http://{listen}");
-    axum::serve(listener, app(state))
+    axum::serve(listener, app(state).into_make_service_with_connect_info::<std::net::SocketAddr>())
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })

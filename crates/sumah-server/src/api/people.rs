@@ -121,6 +121,15 @@ pub async fn update_customer(
         .execute(&mut *tx)
         .await?;
     let value = customer_detail(&mut tx, auth.store.id, id).await?;
+    crate::audit::record(
+        &mut tx,
+        &auth,
+        "customer.update",
+        "customer",
+        Some(id.to_string()),
+        json!({ "name": value["name"], "notesChanged": input.notes.is_some() }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(value))
 }
@@ -165,15 +174,39 @@ async fn core_team(state: &AppState, auth: &Auth, action: &str, member: Value) -
     Ok(value)
 }
 
+/// Core's team-list → the Store's `TeamMember` shape. Core ids are membership ids and are
+/// used as `userId` for the PATCH/DELETE routes. Core roles: owner (organization owner),
+/// admin (store grant with admin access) and sales.
+fn core_member(m: &Value) -> Value {
+    let role = match m["role"].as_str() {
+        Some("owner") => "owner",
+        Some("admin") => "manager",
+        _ => "sales",
+    };
+    json!({ "userId": m["id"], "name": m["name"], "username": m["username"], "role": role, "createdAt": Value::Null })
+}
+
+async fn core_members(state: &AppState, auth: &Auth) -> AppResult<Vec<Value>> {
+    let list = core_team(state, auth, "team-list", Value::Null).await?;
+    Ok(list
+        .as_array()
+        .map(|rows| rows.iter().map(core_member).collect())
+        .unwrap_or_default())
+}
+
+/// Store role → Core grant level (`team-edit.role`); owners cannot be re-assigned in Core.
+fn core_grant(role: Role) -> &'static str {
+    if role == Role::Sales {
+        "sales"
+    } else {
+        "admin"
+    }
+}
+
 pub async fn team(State(state): State<AppState>, auth: Auth) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
     if auth.store.managed {
-        let list = core_team(&state, &auth, "team-list", Value::Null).await?;
-        let members: Vec<Value> = list
-            .as_array()
-            .map(|rows| rows.iter().map(|m| json!({ "userId": m["id"], "name": m["name"], "username": m["username"], "role": if m["role"] == "sales" { "sales" } else { "owner" }, "createdAt": Value::Null })).collect())
-            .unwrap_or_default();
-        return Ok(Json(json!(members)));
+        return Ok(Json(json!(core_members(&state, &auth).await?)));
     }
     let rows: Vec<Member> = sqlx::query_as(
         "SELECT u.id AS user_id, u.name, u.username, m.role, m.created_at FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.store_id = $1 ORDER BY m.created_at",
@@ -206,20 +239,59 @@ pub async fn add_member(State(state): State<AppState>, auth: Auth, Json(input): 
     if input.password.chars().count() < 8 {
         return Err(AppError::invalid("password", "كلمة المرور 8 أحرف على الأقل."));
     }
-    if Role::parse(&input.role).is_none() {
+    let Some(role) = Role::parse(&input.role) else {
         return Err(AppError::invalid("role", "اختر الصلاحية."));
-    }
+    };
     if auth.store.managed {
+        // Core's team-add accepts exactly {username, display_name, password, email?} and
+        // always creates a sales grant; a higher level is applied with team-edit.
+        let name = input.name.trim();
+        if name.is_empty() || name.chars().count() > 120 {
+            return Err(AppError::invalid("name", "اكتب الاسم."));
+        }
         core_team(
             &state,
             &auth,
             "team-add",
-            json!({ "username": username, "display_name": input.name.trim(), "password": input.password }),
+            json!({ "username": username, "display_name": name, "password": input.password }),
         )
         .await?;
-        return team(State(state), auth).await;
+        let members = core_members(&state, &auth).await?;
+        let mut member = members
+            .into_iter()
+            .find(|m| m["username"] == username)
+            .ok_or_else(AppError::not_found)?;
+        if role != Role::Sales {
+            core_team(
+                &state,
+                &auth,
+                "team-edit",
+                json!({ "id": member["userId"], "name": name, "role": core_grant(role) }),
+            )
+            .await?;
+            member["role"] = json!("manager");
+        }
+        crate::audit::record_now(
+            &state,
+            &auth,
+            "team.add",
+            "member",
+            None,
+            json!({ "username": username, "role": role.as_str() }),
+        )
+        .await?;
+        return Ok(Json(member));
     }
     let user_id = provision::add_member(&state, auth.store.id, input.name.trim(), &username, &input.password, &input.role).await?;
+    crate::audit::record_now(
+        &state,
+        &auth,
+        "team.add",
+        "member",
+        Some(user_id.to_string()),
+        json!({ "username": username, "role": role.as_str() }),
+    )
+    .await?;
     Ok(Json(
         json!({ "userId": user_id, "name": input.name.trim(), "username": username, "role": input.role, "createdAt": Utc::now() }),
     ))
@@ -248,11 +320,29 @@ pub async fn update_member(
     auth.require(Role::Owner)?;
     let role = Role::parse(&input.role).ok_or_else(|| AppError::invalid("role", "اختر الصلاحية."))?;
     if auth.store.managed {
+        // Core's team-edit requires the display name alongside any change.
+        let members = core_members(&state, &auth).await?;
+        let member = members
+            .iter()
+            .find(|m| m["userId"] == json!(user_id))
+            .ok_or_else(AppError::not_found)?;
+        if member["role"] == "owner" {
+            return Err(AppError::rule("لا يمكن تغيير صلاحية مالك المتجر."));
+        }
         core_team(
             &state,
             &auth,
             "team-edit",
-            json!({ "id": user_id, "role": if role == Role::Sales { "sales" } else { "admin" } }),
+            json!({ "id": user_id, "name": member["name"], "role": core_grant(role) }),
+        )
+        .await?;
+        crate::audit::record_now(
+            &state,
+            &auth,
+            "team.role",
+            "member",
+            Some(user_id.to_string()),
+            json!({ "role": role.as_str() }),
         )
         .await?;
         return team(State(state), auth).await;
@@ -272,13 +362,39 @@ pub async fn update_member(
         .bind(user_id)
         .execute(&state.pool)
         .await?;
+    crate::audit::record_now(
+        &state,
+        &auth,
+        "team.role",
+        "member",
+        Some(user_id.to_string()),
+        json!({ "from": current, "role": role.as_str() }),
+    )
+    .await?;
     team(State(state), auth).await
 }
 
 pub async fn remove_member(State(state): State<AppState>, auth: Auth, Path(user_id): Path<Uuid>) -> AppResult<Json<Value>> {
     auth.require(Role::Owner)?;
     if auth.store.managed {
+        let members = core_members(&state, &auth).await?;
+        let member = members
+            .iter()
+            .find(|m| m["userId"] == json!(user_id))
+            .ok_or_else(AppError::not_found)?;
+        if member["role"] == "owner" {
+            return Err(AppError::rule("لا يمكن حذف مالك المتجر."));
+        }
         core_team(&state, &auth, "team-remove", json!({ "id": user_id })).await?;
+        crate::audit::record_now(
+            &state,
+            &auth,
+            "team.remove",
+            "member",
+            Some(user_id.to_string()),
+            json!({ "username": member["username"] }),
+        )
+        .await?;
         return Ok(Json(json!({ "ok": true })));
     }
     let current: Option<String> = sqlx::query_scalar("SELECT role FROM memberships WHERE store_id = $1 AND user_id = $2")
@@ -299,5 +415,14 @@ pub async fn remove_member(State(state): State<AppState>, auth: Auth, Path(user_
         .bind(user_id)
         .execute(&state.pool)
         .await?;
+    crate::audit::record_now(
+        &state,
+        &auth,
+        "team.remove",
+        "member",
+        Some(user_id.to_string()),
+        json!({ "role": current }),
+    )
+    .await?;
     Ok(Json(json!({ "ok": true })))
 }

@@ -79,3 +79,37 @@ Report what you ran, any errors with their fix, and confirm that each URL in ste
 | `signal.localhost` doesn't resolve | Use Chrome, Edge or Firefox; they resolve `*.localhost` to 127.0.0.1. Some tools such as `curl` may need `-H "Host: signal.localhost:8080" http://127.0.0.1:8080/`. |
 | Demo button returns 404 | Set `SUMAH_DEMO=1` in `.env` and reload it into the shell. |
 | Port 8080 is busy | Set `SUMAH_LISTEN=127.0.0.1:8090` and `SUMAH_PUBLIC_PORT=8090`. |
+
+## Importing the previous SUMAH Store (Next.js)
+
+```bash
+# Connect to the old database as its owner or an admin, so row-level security doesn't hide rows.
+sumah import-legacy --source postgresql://OWNER:PASS@HOST:PORT/sumah_store --media-dir /path/to/old/media --dry-run
+sumah import-legacy --source postgresql://OWNER:PASS@HOST:PORT/sumah_store --media-dir /path/to/old/media
+```
+
+How the import works:
+- **One transaction per store:** each store either lands completely or not at all.
+- **Reconciled before committing:** order count and order totals must match the old data exactly.
+- **Safe to re-run:** stores that were already imported are skipped.
+- **Old tracking links keep working:** an old link `/track?q=<id>` redirects to `/track/<id>`.
+
+Not carried over (the import prints a warning for each):
+- **Local sales employees:** their passwords can't be converted. Add them again from the Team page, or they come from SUMAH Core.
+- **Recipe-based stock:** products that use several ingredients are imported with 0 stock.
+- **Shared stock:** for products whose variants share one stock count, the whole count goes on the first variant.
+
+## Backups
+
+The tenant tables enforce row-level security, so **back up as a database admin, not as the app role**:
+
+```bash
+BACKUP_DATABASE_URL=postgresql://postgres:PASS@HOST:5432/sumah_commerce SUMAH_MEDIA_DIR=./data/media scripts/backup.sh ./backups
+ADMIN_URL=postgresql://postgres:PASS@HOST:5432/postgres APP_ROLE=sumah_app scripts/restore.sh ./backups/sumah-<stamp> sumah_restore_check
+```
+
+- **Docker:** set `SUMAH_COMPOSE="docker compose -p sumah -f deploy/compose.yml"` instead of the URLs.
+- **What a backup contains:** `database.dump`, `media.tar` and `SHA256SUMS`.
+- **Checksums:** restore refuses to run if the checksums don't match.
+- **Retention:** the newest 14 backups are kept (change with `KEEP`).
+- **Test your backups:** restore into a scratch database regularly and compare order counts and totals.

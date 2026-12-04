@@ -249,3 +249,53 @@ async fn mutations_require_the_csrf_header() {
         .unwrap();
     assert_eq!(h.app.clone().oneshot(request).await.unwrap().status(), StatusCode::FORBIDDEN);
 }
+
+#[tokio::test]
+async fn repeated_failed_logins_are_rate_limited() {
+    let Some(h) = harness().await else { return };
+    let store = h.store(1).await;
+    let mut statuses = Vec::new();
+    for _ in 0..12 {
+        let (status, _, _) = h
+            .call(
+                "POST",
+                &store.host,
+                "/api/v1/auth/login",
+                None,
+                Some(json!({ "username": "nobody", "password": "wrong-password" })),
+            )
+            .await;
+        statuses.push(status);
+    }
+    assert!(statuses[..10].iter().all(|s| *s == StatusCode::UNAUTHORIZED), "{statuses:?}");
+    assert_eq!(statuses[11], StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
+async fn admin_changes_are_recorded_in_the_activity_log() {
+    let Some(h) = harness().await else { return };
+    let store = h.store(5).await; // creates one product through the API
+    let path = format!("/api/v1/admin/inventory/{}/adjust", store.variant);
+    let (status, _, _) = h
+        .call(
+            "POST",
+            &store.host,
+            &path,
+            Some(&store.cookie),
+            Some(json!({ "delta": 3, "reason": "restock" })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, log, _) = h
+        .call("GET", &store.host, "/api/v1/admin/activity", Some(&store.cookie), None)
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let actions: Vec<&str> = log["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e["action"].as_str())
+        .collect();
+    assert_eq!(actions, ["inventory.adjust", "product.create"], "newest first");
+    assert_eq!(log["items"][0]["data"]["delta"], 3);
+}

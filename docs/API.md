@@ -244,3 +244,31 @@ interface StoreSettings { name; tagline; description; phone; whatsapp; email; ad
   - Body: `{ storeName, slug, ownerName, username, password, currency }`.
   - Returns `{ adminUrl }`.
   - Only enabled when `SUMAH_OPEN_SIGNUP=1`; otherwise stores come from SUMAH Core provisioning.
+
+### Activity log
+- `GET /admin/activity?entity=&page=&pageSize=` returns `{ items: ActivityEntry[], total }`, newest first. Managers and owners only.
+  ```ts
+  interface ActivityEntry { id: number; actorId: string | null; actorName: string; action: string; entity: string; entityId: string | null; data: Record<string, unknown> | null; createdAt: string }
+  ```
+- Every admin change writes an entry in the same transaction as the change, so the log and the data can't disagree. Actions:
+  - **Orders:** `order.create`, `order.status`, `order.edit`
+  - **Products and stock:** `product.create`, `product.update` (includes prices before and after), `product.archive`, `inventory.adjust`
+  - **Categories:** `category.*`
+  - **Promotions and delivery:** `promotion.save`, `promotion.delete`, `delivery_zones.save`
+  - **Expenses:** `expense.*`
+  - **Settings and Studio:** `settings.update` (changed keys only), `studio.publish`, `studio.restore`
+  - **Team and customers:** `team.add`, `team.role`, `team.remove`, `customer.update`
+  - **Media:** `media.upload`
+
+## Rate limits
+Abusive traffic gets `429 rate_limited` with an Arabic message saying how long to wait.
+
+| Endpoint | Limit |
+|---|---|
+| Login | 10/min per IP per store, and 20 per 15 min per account |
+| Checkout | 20/min per IP per store |
+| Quote | 240/min per IP |
+| Order tracking | 120/min per IP |
+| Signup | 5/hour per IP |
+
+Behind a reverse proxy, set `SUMAH_TRUST_PROXY=1` so the client IP is read from `X-Forwarded-For`.

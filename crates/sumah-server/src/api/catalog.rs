@@ -1,5 +1,6 @@
 use super::{Page, PageQuery};
 use crate::{
+    audit,
     auth::{Auth, Role},
     commerce::catalog::{self, ProductCard, ProductInput, CARD_GROUP, CARD_SELECT},
     db,
@@ -83,6 +84,15 @@ pub async fn create_category(State(state): State<AppState>, auth: Auth, Json(inp
     .fetch_one(&mut *tx)
     .await?;
     let category = category_by_id(&mut tx, auth.store.id, id).await?;
+    audit::record(
+        &mut tx,
+        &auth,
+        "category.create",
+        "category",
+        Some(id.to_string()),
+        json!({ "name": name }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(category))
 }
@@ -116,6 +126,15 @@ pub async fn update_category(
         return Err(AppError::not_found());
     }
     let category = category_by_id(&mut tx, auth.store.id, id).await?;
+    audit::record(
+        &mut tx,
+        &auth,
+        "category.update",
+        "category",
+        Some(id.to_string()),
+        json!({ "name": category.name, "hidden": category.hidden }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(category))
 }
@@ -123,11 +142,22 @@ pub async fn update_category(
 pub async fn delete_category(State(state): State<AppState>, auth: Auth, Path(id): Path<Uuid>) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
-    sqlx::query("DELETE FROM categories WHERE id = $1 AND store_id = $2")
+    let name: Option<String> = sqlx::query_scalar("DELETE FROM categories WHERE id = $1 AND store_id = $2 RETURNING name")
         .bind(id)
         .bind(auth.store.id)
-        .execute(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await?;
+    if let Some(name) = name {
+        audit::record(
+            &mut tx,
+            &auth,
+            "category.delete",
+            "category",
+            Some(id.to_string()),
+            json!({ "name": name }),
+        )
+        .await?;
+    }
     tx.commit().await?;
     Ok(Json(json!({ "ok": true })))
 }
@@ -148,6 +178,15 @@ pub async fn reorder_categories(State(state): State<AppState>, auth: Auth, Json(
             .execute(&mut *tx)
             .await?;
     }
+    audit::record(
+        &mut tx,
+        &auth,
+        "category.reorder",
+        "category",
+        None,
+        json!({ "count": input.ids.len() }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(json!({ "ok": true })))
 }
@@ -215,6 +254,15 @@ pub async fn create_product(State(state): State<AppState>, auth: Auth, Json(inpu
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
     let id = catalog::save_product(&mut tx, &auth.store, None, input, &auth.actor_name()).await?;
     let product = catalog::load_product(&mut tx, &auth.store, id).await?;
+    audit::record(
+        &mut tx,
+        &auth,
+        "product.create",
+        "product",
+        Some(id.to_string()),
+        json!({ "title": product["title"] }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(product))
 }
@@ -227,8 +275,26 @@ pub async fn update_product(
 ) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
+    let before = catalog::load_product(&mut tx, &auth.store, id).await?;
     catalog::save_product(&mut tx, &auth.store, Some(id), input, &auth.actor_name()).await?;
     let product = catalog::load_product(&mut tx, &auth.store, id).await?;
+    // Keep a compact before/after of the fields merchants care about (prices, status, title).
+    let prices = |p: &Value| {
+        p["variants"].as_array().map(|vs| {
+            vs.iter()
+                .map(|v| json!({ "id": v["id"], "title": v["title"], "price": v["price"], "cost": v["cost"] }))
+                .collect::<Vec<_>>()
+        })
+    };
+    audit::record(
+        &mut tx,
+        &auth,
+        "product.update",
+        "product",
+        Some(id.to_string()),
+        json!({ "title": product["title"], "status": [before["status"], product["status"]], "pricesBefore": prices(&before), "pricesAfter": prices(&product) }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(product))
 }
@@ -236,11 +302,23 @@ pub async fn update_product(
 pub async fn archive_product(State(state): State<AppState>, auth: Auth, Path(id): Path<Uuid>) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
-    sqlx::query("UPDATE products SET status = 'archived', updated_at = now() WHERE id = $1 AND store_id = $2")
-        .bind(id)
-        .bind(auth.store.id)
-        .execute(&mut *tx)
+    let title: Option<String> =
+        sqlx::query_scalar("UPDATE products SET status = 'archived', updated_at = now() WHERE id = $1 AND store_id = $2 RETURNING title")
+            .bind(id)
+            .bind(auth.store.id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    if let Some(title) = title {
+        audit::record(
+            &mut tx,
+            &auth,
+            "product.archive",
+            "product",
+            Some(id.to_string()),
+            json!({ "title": title }),
+        )
         .await?;
+    }
     tx.commit().await?;
     Ok(Json(json!({ "ok": true })))
 }
@@ -345,6 +423,15 @@ pub async fn adjust(
         .bind(auth.store.id)
         .fetch_one(&mut *tx)
         .await?;
+    audit::record(
+        &mut tx,
+        &auth,
+        "inventory.adjust",
+        "variant",
+        Some(variant_id.to_string()),
+        json!({ "product": item.product_title, "variant": item.variant_title, "delta": input.delta, "reason": input.reason, "available": item.available }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(item))
 }
@@ -413,6 +500,15 @@ pub async fn upload(State(state): State<AppState>, auth: Auth, mut multipart: Mu
             .bind(bytes.len() as i32)
             .execute(&mut *tx)
             .await?;
+        audit::record(
+            &mut tx,
+            &auth,
+            "media.upload",
+            "media",
+            Some(id.to_string()),
+            json!({ "bytes": bytes.len(), "type": content_type }),
+        )
+        .await?;
         tx.commit().await?;
         return Ok(Json(json!({ "id": id, "url": format!("/media/{file_name}") })));
     }

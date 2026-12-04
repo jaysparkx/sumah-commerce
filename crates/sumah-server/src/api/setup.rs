@@ -111,13 +111,28 @@ pub async fn put_settings(State(state): State<AppState>, auth: Auth, Json(input)
         }
         currency = wanted.to_string();
     }
+    let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
     sqlx::query("UPDATE stores SET name = $1, settings = $2, currency = $3 WHERE id = $4")
         .bind(&name)
         .bind(&settings)
         .bind(&currency)
         .bind(auth.store.id)
-        .execute(&state.pool)
+        .execute(&mut *tx)
         .await?;
+    // Record which top-level settings changed, with their new values.
+    let before = settings_json(&auth.store.name, auth.store.currency.code(), &auth.store.settings);
+    let after = settings_json(&name, &currency, &settings);
+    let changed: serde_json::Map<String, Value> = after
+        .as_object()
+        .map(|a| {
+            a.iter()
+                .filter(|(k, v)| before.get(k.as_str()) != Some(v))
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect()
+        })
+        .unwrap_or_default();
+    crate::audit::record(&mut tx, &auth, "settings.update", "settings", None, Value::Object(changed)).await?;
+    tx.commit().await?;
     state.stores.invalidate(&auth.store.hostname);
     Ok(Json(settings_json(&name, &currency, &settings)))
 }
@@ -215,6 +230,15 @@ pub async fn publish(State(state): State<AppState>, auth: Auth) -> AppResult<Jso
         .execute(&mut *tx)
         .await?;
     let value = studio_state(&mut tx, auth.store.id).await?;
+    crate::audit::record(
+        &mut tx,
+        &auth,
+        "studio.publish",
+        "storefront",
+        Some(next.to_string()),
+        json!({ "version": next }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(value))
 }
@@ -239,6 +263,15 @@ pub async fn restore(State(state): State<AppState>, auth: Auth, Json(input): Jso
         return Err(AppError::not_found());
     }
     let value = studio_state(&mut tx, auth.store.id).await?;
+    crate::audit::record(
+        &mut tx,
+        &auth,
+        "studio.restore",
+        "storefront",
+        Some(input.version.to_string()),
+        json!({ "version": input.version }),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(value))
 }

@@ -165,6 +165,10 @@ export const api = {
     remove: (expenseId: string) => del(`/admin/expenses/${id(expenseId)}`),
   },
 
+  activity: {
+    list: (q: T.ActivityQuery) => get<T.Paged<T.ActivityEntry>>("/admin/activity", q),
+  },
+
   reports: {
     get: (q: T.ReportQuery) => get<T.Report>("/admin/reports", q),
     csvUrl: (q: T.ReportQuery) => apiUrl("/admin/reports/orders.csv", q),

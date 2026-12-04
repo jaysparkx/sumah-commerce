@@ -5,7 +5,7 @@ use crate::{core_bridge, error::AppResult, state::AppState};
 use askama::Template;
 use axum::{
     extract::State,
-    http::request::Parts,
+    http::{request::Parts, HeaderMap},
     response::{IntoResponse, Redirect, Response},
 };
 use axum_extra::extract::cookie::CookieJar;
@@ -71,7 +71,11 @@ struct Select {
 }
 
 /// `/select` on the platform host: the merchant's stores from Core (portal session).
-pub async fn select(State(state): State<AppState>, jar: CookieJar) -> Response {
+/// Store hosts never carry the portal cookie, so the page only exists on the platform host.
+pub async fn select(State(state): State<AppState>, headers: HeaderMap, jar: CookieJar) -> Response {
+    if state.config.core.is_none() || !core_bridge::is_platform_host(&state, &headers) {
+        return crate::error::AppError::not_found().into_response();
+    }
     match core_bridge::portal_sites(&state, &jar).await {
         Some(sites) => render(Select {
             v: super::asset_version(),
@@ -87,6 +91,6 @@ pub async fn select(State(state): State<AppState>, jar: CookieJar) -> Response {
                 })
                 .collect(),
         }),
-        None => Redirect::to("/").into_response(),
+        None => Redirect::to("/#login").into_response(),
     }
 }

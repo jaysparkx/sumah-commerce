@@ -10,6 +10,7 @@ pub struct Inner {
     pub pool: PgPool,
     pub http: reqwest::Client,
     pub stores: StoreCache,
+    pub limits: crate::rate_limit::RateLimiter,
 }
 
 impl std::ops::Deref for AppState {
@@ -31,6 +32,7 @@ impl AppState {
             pool,
             http,
             stores: StoreCache::default(),
+            limits: Default::default(),
         }))
     }
 }

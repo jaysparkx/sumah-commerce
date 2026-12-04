@@ -223,10 +223,17 @@ pub fn me_json(state: &AppState, auth: &Auth) -> Value {
 pub async fn login(
     State(state): State<AppState>,
     Tenant(store): Tenant,
+    crate::rate_limit::ClientIp(ip): crate::rate_limit::ClientIp,
     jar: CookieJar,
     Json(input): Json<LoginInput>,
 ) -> AppResult<Response> {
     let username = input.username.trim().to_lowercase();
+    state
+        .limits
+        .check(&format!("login:ip:{}:{ip}", store.id), crate::rate_limit::LOGIN_PER_IP)?;
+    state
+        .limits
+        .check(&format!("login:user:{}:{username}", store.id), crate::rate_limit::LOGIN_PER_ACCOUNT)?;
     let denied = || {
         AppError::new(
             StatusCode::UNAUTHORIZED,
@@ -293,10 +300,15 @@ pub async fn login(
 
 pub async fn logout(State(state): State<AppState>, jar: CookieJar) -> AppResult<Response> {
     if let Some(cookie) = jar.get(SESSION_COOKIE) {
-        sqlx::query("DELETE FROM sessions WHERE token_hash = $1")
-            .bind(token_hash(cookie.value()))
-            .execute(&state.pool)
-            .await?;
+        let removed: Option<(Uuid, Option<String>)> =
+            sqlx::query_as("DELETE FROM sessions WHERE token_hash = $1 RETURNING store_id, core_token")
+                .bind(token_hash(cookie.value()))
+                .fetch_optional(&state.pool)
+                .await?;
+        // Managed stores: also revoke the Core store session so the token cannot be reused.
+        if let Some((store_id, Some(core_token))) = removed {
+            core_bridge::logout(&state, store_id, &core_token).await;
+        }
     }
     let removal = Cookie::build((SESSION_COOKIE, "")).path("/").build();
     Ok((jar.remove(removal), Json(json!({ "ok": true }))).into_response())

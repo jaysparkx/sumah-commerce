@@ -2,6 +2,7 @@
 
 use super::PageQuery;
 use crate::{
+    audit,
     auth::{Auth, Role},
     db,
     error::{AppError, AppResult},
@@ -156,6 +157,16 @@ pub async fn save_promotion(
         .bind(id)
         .fetch_one(&mut *tx)
         .await?;
+    let saved: &Promotion = &row;
+    audit::record(
+        &mut tx,
+        &auth,
+        "promotion.save",
+        "promotion",
+        Some(id.to_string()),
+        serde_json::to_value(saved).unwrap_or_default(),
+    )
+    .await?;
     tx.commit().await?;
     Ok(Json(row))
 }
@@ -176,11 +187,22 @@ pub async fn update_promotion(
 pub async fn delete_promotion(State(state): State<AppState>, auth: Auth, Path(id): Path<Uuid>) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
-    sqlx::query("DELETE FROM promotions WHERE id = $1 AND store_id = $2")
+    let name: Option<String> = sqlx::query_scalar("DELETE FROM promotions WHERE id = $1 AND store_id = $2 RETURNING name")
         .bind(id)
         .bind(auth.store.id)
-        .execute(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await?;
+    if let Some(name) = name {
+        audit::record(
+            &mut tx,
+            &auth,
+            "promotion.delete",
+            "promotion",
+            Some(id.to_string()),
+            json!({ "name": name }),
+        )
+        .await?;
+    }
     tx.commit().await?;
     Ok(Json(json!({ "ok": true })))
 }
@@ -229,6 +251,7 @@ pub async fn save_zones(State(state): State<AppState>, auth: Auth, Json(input): 
         .await?;
     }
     let rows = zone_list(&mut tx, auth.store.id).await?;
+    audit::record(&mut tx, &auth, "delivery_zones.save", "delivery_zone", None, json!(input)).await?;
     tx.commit().await?;
     Ok(Json(rows))
 }
@@ -328,6 +351,18 @@ async fn save_expense(state: AppState, auth: Auth, id: Option<Uuid>, input: Expe
             .fetch_optional(&mut *tx)
             .await?,
     };
+    if let Some(saved) = &row {
+        let action = if id.is_some() { "expense.update" } else { "expense.create" };
+        audit::record(
+            &mut tx,
+            &auth,
+            action,
+            "expense",
+            Some(saved.id.to_string()),
+            serde_json::to_value(saved).unwrap_or_default(),
+        )
+        .await?;
+    }
     tx.commit().await?;
     row.map(Json).ok_or_else(AppError::not_found)
 }
@@ -348,11 +383,22 @@ pub async fn update_expense(
 pub async fn delete_expense(State(state): State<AppState>, auth: Auth, Path(id): Path<Uuid>) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
-    sqlx::query("DELETE FROM expenses WHERE id = $1 AND store_id = $2")
+    let deleted: Option<(String, i64)> = sqlx::query_as("DELETE FROM expenses WHERE id = $1 AND store_id = $2 RETURNING name, amount")
         .bind(id)
         .bind(auth.store.id)
-        .execute(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await?;
+    if let Some((name, amount)) = deleted {
+        audit::record(
+            &mut tx,
+            &auth,
+            "expense.delete",
+            "expense",
+            Some(id.to_string()),
+            json!({ "name": name, "amount": amount }),
+        )
+        .await?;
+    }
     tx.commit().await?;
     Ok(Json(json!({ "ok": true })))
 }

@@ -13,6 +13,7 @@ import {
   IconSettings,
   IconStudio,
   IconTeam,
+  IconHistory,
   IconTruck,
   IconWallet,
 } from "~/components/ui/icons";
@@ -62,6 +63,7 @@ export const NAV: NavGroup[] = [
       { href: "/studio", label: "nav.studio", icon: IconStudio, min: "manager" },
       { href: "/delivery", label: "nav.delivery", icon: IconTruck, min: "manager" },
       { href: "/team", label: "nav.team", icon: IconTeam, min: "manager" },
+      { href: "/activity", label: "nav.activity", icon: IconHistory, min: "manager" },
       { href: "/settings", label: "nav.settings", icon: IconSettings, min: "manager" },
     ],
   },

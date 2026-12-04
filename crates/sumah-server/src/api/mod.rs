@@ -103,7 +103,8 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/studio", get(setup::studio))
         .route("/studio/draft", put(setup::save_draft))
         .route("/studio/publish", post(setup::publish))
-        .route("/studio/restore", post(setup::restore));
+        .route("/studio/restore", post(setup::restore))
+        .route("/activity", get(crate::audit::list));
 
     let v1 = Router::new()
         .route("/auth/login", post(auth::login))

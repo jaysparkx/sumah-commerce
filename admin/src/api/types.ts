@@ -655,3 +655,19 @@ export interface Quote {
   promo: { code: string; applied: boolean; message: string } | null;
   acceptingOrders: boolean;
 }
+
+// ---------- activity log ----------
+export interface ActivityQuery extends PageQuery {
+  entity?: string;
+}
+
+export interface ActivityEntry {
+  id: number;
+  actorId: string | null;
+  actorName: string;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  data: Record<string, unknown> | null;
+  createdAt: string;
+}

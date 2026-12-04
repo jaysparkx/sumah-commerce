@@ -3,13 +3,16 @@
 #![allow(clippy::type_complexity)]
 
 pub mod api;
+pub mod audit;
 pub mod auth;
 pub mod commerce;
 pub mod config;
 pub mod core_bridge;
 pub mod db;
 pub mod error;
+pub mod legacy;
 pub mod provision;
+pub mod rate_limit;
 pub mod seed;
 pub mod state;
 pub mod tenancy;

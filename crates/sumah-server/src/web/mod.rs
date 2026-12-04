@@ -22,6 +22,7 @@ pub fn router() -> Router<AppState> {
         .route("/p/{slug}", get(storefront::product))
         .route("/checkout", get(storefront::checkout))
         .route("/track/{public_id}", get(storefront::track))
+        .route("/track", get(storefront::legacy_track))
         .route("/media/{file}", get(storefront::media))
         .route("/select", get(platform::select))
 }
