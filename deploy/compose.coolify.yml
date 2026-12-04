@@ -1,0 +1,81 @@
+# SUMAH Commerce on the Coolify server that runs SUMAH Core (Traefik on the `coolify`
+# network, Core API on `sumah-private`). The app has its own PostgreSQL and media volume.
+#
+# Rollout (see deploy/README.md):
+#   1. TRAEFIK_ENABLE=false  -> app runs privately; smoke test + data import.
+#   2. TRAEFIK_ENABLE=true   -> routers with priority 1000 win over the old store's
+#      routers (priority 1 / default) for store.<domain> and merchant subdomains.
+#   Rollback: TRAEFIK_ENABLE=false (or stop this stack) and start the old store again.
+name: sumah-commerce
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data, ./initdb:/docker-entrypoint-initdb.d:ro]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 5s, retries: 30 }
+    networks: [internal]
+    restart: unless-stopped
+  sumah:
+    image: sumah-commerce:${IMAGE_TAG:-latest}
+    environment:
+      DATABASE_URL: postgresql://sumah_app:${APP_DB_PASSWORD}@postgres:5432/sumah_commerce
+      SUMAH_LISTEN: 0.0.0.0:3001
+      SUMAH_STORE_DOMAIN: ${SUMAH_STORE_DOMAIN:?set SUMAH_STORE_DOMAIN}
+      SUMAH_PLATFORM_HOST: ${SUMAH_PLATFORM_HOST:?set SUMAH_PLATFORM_HOST}
+      SUMAH_PUBLIC_PORT: ""
+      SUMAH_HTTPS: "1"
+      SUMAH_TRUST_PROXY: "1"
+      SUMAH_DEMO: "0"
+      SUMAH_OPEN_SIGNUP: "0"
+      SUMAH_CORE_ORIGIN: ${SUMAH_CORE_ORIGIN:-http://sumah-core-api:4000}
+      SUMAH_DOMAIN_RESOLUTION_KEY: ${SUMAH_DOMAIN_RESOLUTION_KEY:-}
+      SUMAH_STORE_IDENTITY_KEY: ${SUMAH_STORE_IDENTITY_KEY:-}
+      SUMAH_WORKSPACE_PROVISION_KEY: ${SUMAH_WORKSPACE_PROVISION_KEY:-}
+      SUMAH_STORE_SUMMARY_KEY: ${SUMAH_STORE_SUMMARY_KEY:-}
+      RUST_LOG: sumah=info,tower_http=warn
+    volumes: [media:/srv/sumah/data/media]
+    depends_on: { postgres: { condition: service_healthy } }
+    networks:
+      internal: {}
+      coolify: {}
+      # Core calls the store at http://sumah-store-web:3001 (contract); the alias is only
+      # added at switch time (SUMAH_CORE_ALIAS) so it never resolves to two stores at once.
+      sumah-private:
+        aliases: ["${SUMAH_CORE_ALIAS:-sumah-commerce-web}"]
+    restart: unless-stopped
+    labels:
+      - traefik.enable=${TRAEFIK_ENABLE:-false}
+      - traefik.docker.network=coolify
+      - traefik.http.services.sumah-commerce.loadbalancer.server.port=3001
+      - traefik.http.middlewares.sumah-commerce-https.redirectscheme.scheme=https
+      # Portal / platform host
+      - traefik.http.routers.sumah-commerce-portal.rule=Host(`${SUMAH_PLATFORM_HOST}`)
+      - traefik.http.routers.sumah-commerce-portal.entrypoints=https
+      - traefik.http.routers.sumah-commerce-portal.priority=1000
+      - traefik.http.routers.sumah-commerce-portal.tls=true
+      - traefik.http.routers.sumah-commerce-portal.tls.certresolver=${CERT_RESOLVER:-letsencrypt}
+      - traefik.http.routers.sumah-commerce-portal.service=sumah-commerce
+      - traefik.http.routers.sumah-commerce-portal-http.rule=Host(`${SUMAH_PLATFORM_HOST}`)
+      - traefik.http.routers.sumah-commerce-portal-http.entrypoints=http
+      - traefik.http.routers.sumah-commerce-portal-http.priority=1000
+      - traefik.http.routers.sumah-commerce-portal-http.middlewares=sumah-commerce-https
+      - traefik.http.routers.sumah-commerce-portal-http.service=sumah-commerce
+      # Merchant stores: same rule as the previous store; the wildcard certificate is
+      # already loaded by Traefik's file provider, so no resolver is set here.
+      - traefik.http.routers.sumah-commerce-merchants.rule=${MERCHANT_RULE:?set MERCHANT_RULE}
+      - traefik.http.routers.sumah-commerce-merchants.entrypoints=https
+      - traefik.http.routers.sumah-commerce-merchants.priority=1000
+      - traefik.http.routers.sumah-commerce-merchants.tls=true
+      - traefik.http.routers.sumah-commerce-merchants.service=sumah-commerce
+      - traefik.http.routers.sumah-commerce-merchants-http.rule=${MERCHANT_RULE}
+      - traefik.http.routers.sumah-commerce-merchants-http.entrypoints=http
+      - traefik.http.routers.sumah-commerce-merchants-http.priority=1000
+      - traefik.http.routers.sumah-commerce-merchants-http.middlewares=sumah-commerce-https
+      - traefik.http.routers.sumah-commerce-merchants-http.service=sumah-commerce
+networks:
+  internal: {}
+  coolify: { external: true }
+  sumah-private: { external: true }
+volumes: { pgdata: {}, media: {} }
