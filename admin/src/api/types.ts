@@ -507,6 +507,8 @@ export interface StoreSettings {
   announcement: { enabled: boolean; text: string };
   acceptingOrders: boolean;
   dailyOrderCap: number | null;
+  /** eWAY instalments at checkout (demo). */
+  eway?: { enabled: boolean };
   socials: { instagram: string; facebook: string; tiktok: string };
 }
 

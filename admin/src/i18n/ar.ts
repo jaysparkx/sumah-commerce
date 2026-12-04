@@ -447,6 +447,8 @@ export const ar = {
   "settings.logo": "الشعار",
   "settings.themeMoved": "الألوان والخطوط وشكل المتجر صارت في الاستوديو — مع قوالب جاهزة ومعاينة مباشرة.",
   "settings.openStudio": "افتح التصميم",
+  "settings.eway": "التقسيط مع eWAY (تجريبي)",
+  "settings.ewayHint": "يظهر خيار «قسّطها مع eWAY» في صفحة الدفع: ٣ أشهر بدون فوائد أو حتى ١٢ شهراً. للعرض فقط — لا تُخصم أموال.",
   "settings.theme": "المظهر",
   "settings.primary": "اللون الأساسي",
   "settings.accent": "اللون الثانوي",

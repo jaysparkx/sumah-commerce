@@ -229,6 +229,7 @@ At checkout, the best applicable automatic promotion is applied, unless a valid 
 interface StoreSettings { name; tagline; description; phone; whatsapp; email; address; currency: Currency; logoUrl: string | null;
   theme: { primary: string; accent: string; background: string; foreground: string; radius: "none" | "sm" | "md" | "lg"; font: "tajawal" | "ibm-plex" | "cairo" };
   announcement: { enabled: boolean; text: string }; acceptingOrders: boolean; dailyOrderCap: number | null;
+  eway: { enabled: boolean };  // eWAY instalments at checkout — DEMO: plans + approval sheet are simulated, the order is placed as usual with the plan in its notes
   socials: { instagram: string; facebook: string; tiktok: string } }
 ```
 

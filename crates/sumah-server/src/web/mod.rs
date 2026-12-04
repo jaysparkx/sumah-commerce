@@ -51,6 +51,8 @@ pub struct Shell {
     pub description: String,
     pub currency: &'static str,
     pub accepting_orders: bool,
+    /// eWAY instalments offered at checkout (demo: no money moves).
+    pub eway: bool,
     pub year: i32,
     pub v: &'static str,
 }
@@ -97,6 +99,7 @@ impl Shell {
             description: text(&["description"]),
             currency: store.currency.code(),
             accepting_orders: store.accepting_orders(),
+            eway: s["eway"]["enabled"].as_bool() == Some(true),
             year: chrono::Datelike::year(&chrono::Utc::now()),
             v: asset_version(),
         }

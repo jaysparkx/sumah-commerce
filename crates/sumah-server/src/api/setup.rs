@@ -59,6 +59,7 @@ fn sanitize_settings(input: &Value) -> AppResult<Value> {
         "theme": { "primary": theme["primary"], "accent": theme["accent"], "background": theme["background"], "foreground": theme["foreground"], "radius": radius, "font": font },
         "announcement": { "enabled": input["announcement"]["enabled"].as_bool().unwrap_or(false), "text": clean_text(&input["announcement"]["text"], 200) },
         "acceptingOrders": input["acceptingOrders"].as_bool().unwrap_or(true), "dailyOrderCap": cap,
+        "eway": { "enabled": input["eway"]["enabled"].as_bool().unwrap_or(false) },
         "socials": { "instagram": clean_text(&input["socials"]["instagram"], 200), "facebook": clean_text(&input["socials"]["facebook"], 200), "tiktok": clean_text(&input["socials"]["tiktok"], 200) },
     }))
 }

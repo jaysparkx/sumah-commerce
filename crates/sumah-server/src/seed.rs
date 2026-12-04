@@ -291,6 +291,7 @@ async fn seed_store(
     settings["whatsapp"] = json!("07701234567");
     settings["address"] = json!("بغداد — الكرادة");
     settings["announcement"] = json!({ "enabled": true, "text": "توصيل مجاني داخل بغداد للطلبات فوق 100,000 د.ع" });
+    settings["eway"] = json!({ "enabled": true });
     sqlx::query("UPDATE stores SET settings = $1 WHERE id = $2")
         .bind(&settings)
         .bind(store_id)

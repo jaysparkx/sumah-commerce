@@ -89,6 +89,7 @@ export default function Settings() {
                   <CardHeader title={t("settings.orders")} />
                   <div class="space-y-4">
                     <Switch class="w-full" label={t("settings.acceptingOrders")} checked={s.acceptingOrders} onChange={(v) => setS("acceptingOrders", v)} />
+                    <Switch class="w-full" label={t("settings.eway")} description={t("settings.ewayHint")} checked={s.eway?.enabled ?? false} onChange={(v) => setS("eway", { enabled: v })} />
                     <Input
                       label={t("settings.dailyCap")}
                       hint={t("settings.dailyCapHint")}

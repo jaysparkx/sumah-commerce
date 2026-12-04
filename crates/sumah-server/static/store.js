@@ -191,6 +191,55 @@
   // ---------- checkout ----------
   const checkoutRoot = $("[data-checkout]");
   let promoCode = "";
+  let lastTotal = 0;
+
+  // ---------- eWAY instalments (demo: the plan is shown and noted on the order; no money moves) ----------
+  // Pricing ladder: up to 3 months interest-free; longer plans a monthly rate rising with length.
+  const EWAY_PLANS = [
+    { months: 3, rate: 0 },
+    { months: 6, rate: 0.015 },
+    { months: 12, rate: 0.02 },
+  ];
+  let ewayMonths = 3;
+  const roundUp = (minor) => (currency === "USD" ? Math.ceil(minor) : Math.ceil(minor / 250) * 250);
+  const ewayPlan = (total, p) => {
+    const fee = Math.round(total * p.rate * p.months);
+    const each = roundUp((total + fee) / p.months);
+    return { ...p, fee, each, payable: each * p.months };
+  };
+  const ewayScheduleHtml = (plan) => {
+    const rows = [];
+    for (let i = 0; i < plan.months; i++) {
+      const d = new Date();
+      d.setMonth(d.getMonth() + i);
+      const when = i === 0 ? "اليوم" : d.toLocaleDateString("ar-IQ-u-nu-latn", { day: "numeric", month: "long" });
+      if (i < 3 || i === plan.months - 1) rows.push(`<li><span>${when}</span><b>${fmt(plan.each)}</b></li>`);
+      else if (i === 3) rows.push(`<li class="more"><span>…</span><span>${plan.months - 4} أقساط أخرى</span></li>`);
+    }
+    const pct = (plan.rate * 100).toFixed(plan.rate === 0.015 ? 1 : 0);
+    return `<ol class="eway-steps">${rows.join("")}</ol>
+      <div class="row"><span>${plan.rate ? `الرسوم (${pct}٪ شهرياً)` : "الرسوم"}</span><span>${plan.rate ? fmt(plan.fee) : "بدون فوائد"}</span></div>
+      <div class="row total"><span>المجموع على ${plan.months} أشهر</span><strong>${fmt(plan.payable)}</strong></div>`;
+  };
+  function renderEway() {
+    const box = $("[data-eway-plans]");
+    if (!box || !lastTotal) return;
+    const plans = EWAY_PLANS.map((p) => ewayPlan(lastTotal, p));
+    $("[data-eway-teaser]").textContent = `من ${fmt(plans[plans.length - 1].each)} شهرياً · ٣ أشهر بدون فوائد`;
+    $("[data-eway-list]").innerHTML = plans
+      .map(
+        (p) => `<button type="button" class="eway-plan" data-months="${p.months}" aria-pressed="${p.months === ewayMonths}">
+          <span class="eway-plan-m">${p.months} أشهر</span><b>${fmt(p.each)}</b><small>${p.rate ? "شهرياً" : "شهرياً · بدون فوائد"}</small></button>`,
+      )
+      .join("");
+    $("[data-eway-schedule]").innerHTML = ewayScheduleHtml(plans.find((p) => p.months === ewayMonths));
+    $$("[data-eway-list] [data-months]").forEach((b) =>
+      b.addEventListener("click", () => {
+        ewayMonths = Number(b.dataset.months);
+        renderEway();
+      }),
+    );
+  }
   async function refreshSummary() {
     const lines = cart.read();
     const target = $("[data-summary-lines]");
@@ -207,6 +256,8 @@
       $("[data-sum-discount]").textContent = q.discount ? "−" + fmt(q.discount) : "—";
       $("[data-sum-delivery]").textContent = governorate ? fmt(q.deliveryFee) : "اختر المحافظة";
       $("[data-sum-total]").textContent = fmt(q.total);
+      lastTotal = q.total;
+      renderEway();
       $("[data-promo-msg]").textContent = q.promo ? q.promo.message : "";
       $("[data-submit]").disabled = !q.acceptingOrders || q.lines.some((l) => !l.ok);
     } catch (e) {
@@ -223,21 +274,28 @@
       promoCode = $("[data-promo]").value.trim();
       refreshSummary();
     });
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      error.hidden = true;
-      if (!form.reportValidity()) return;
+    const submit = $("[data-submit]");
+    const COD_LABEL = "تأكيد الطلب — الدفع عند الاستلام";
+    const isEway = () => form.elements.payment && form.elements.payment.value === "eway";
+    const syncPayment = () => {
+      const plans = $("[data-eway-plans]");
+      if (plans) plans.hidden = !isEway();
+      submit.textContent = isEway() ? "متابعة مع eWAY" : COD_LABEL;
+    };
+    $$("input[name=payment]", form).forEach((r) => r.addEventListener("change", syncPayment));
+
+    const placeOrder = async (extraNote) => {
       const fd = new FormData(form);
-      const submit = $("[data-submit]");
       submit.disabled = true;
       submit.textContent = "جارٍ إرسال الطلب…";
       try {
+        const notes = [fd.get("notes") || "", extraNote || ""].filter(Boolean).join("\n");
         const res = await api("/api/v1/store/checkout", {
           customerName: fd.get("customerName"),
           phone: fd.get("phone"),
           governorate: fd.get("governorate"),
           address: fd.get("address"),
-          notes: fd.get("notes") || "",
+          notes,
           lines: cart.read(),
           promoCode: promoCode || undefined,
           idempotencyKey: key,
@@ -249,9 +307,69 @@
         error.textContent = err.message;
         error.hidden = false;
         submit.disabled = false;
-        submit.textContent = "تأكيد الطلب — الدفع عند الاستلام";
+        syncPayment();
         refreshSummary();
+        throw err;
       }
+    };
+
+    // eWAY sheet: phone → code → review → approved → order placed with the plan noted.
+    const sheet = $("[data-eway-sheet]");
+    const step = (name) => $$("[data-eway-step]", sheet).forEach((el) => (el.hidden = el.dataset.ewayStep !== name));
+    const currentPlan = () => ewayPlan(lastTotal, EWAY_PLANS.find((p) => p.months === ewayMonths));
+    const openSheet = () => {
+      const plan = currentPlan();
+      $("[data-eway-summary]", sheet).innerHTML = `${fmt(lastTotal)} على ${plan.months} أشهر — <b>${fmt(plan.each)}</b> شهرياً${plan.rate ? "" : " بدون فوائد"}`;
+      $("[data-eway-phone]", sheet).value = new FormData(form).get("phone") || "";
+      step("phone");
+      sheet.hidden = false;
+      $("[data-eway-phone]", sheet).focus();
+    };
+    if (sheet) {
+      $$("[data-eway-close]", sheet).forEach((b) => b.addEventListener("click", () => (sheet.hidden = true)));
+      sheet.addEventListener("keydown", (e) => e.key === "Escape" && (sheet.hidden = true));
+      $$("[data-eway-next]", sheet).forEach((b) =>
+        b.addEventListener("click", () => {
+          const next = b.dataset.ewayNext;
+          if (next === "otp") {
+            const phone = $("[data-eway-phone]", sheet).value.trim();
+            if (!/^(\+?964|0)?7\d{9}$/.test(phone.replace(/\s/g, ""))) return toast("اكتب رقم هاتف عراقي صحيح");
+            $("[data-eway-phone-echo]", sheet).textContent = phone;
+            step("otp");
+            $("[data-eway-otp]", sheet).focus();
+          } else if (next === "check") {
+            if (!/^\d{4}$/.test($("[data-eway-otp]", sheet).value)) return toast("أدخل الرمز المكوّن من ٤ أرقام");
+            step("check");
+            setTimeout(() => {
+              $("[data-eway-final]", sheet).innerHTML = ewayScheduleHtml(currentPlan());
+              step("approved");
+            }, 1400);
+          }
+        }),
+      );
+      $("[data-eway-pay]", sheet).addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        const plan = currentPlan();
+        btn.disabled = true;
+        btn.textContent = "جارٍ إكمال الطلب…";
+        try {
+          await placeOrder(
+            `الدفع: eWAY أقساط (تجريبي) — ${plan.months} أشهر × ${fmt(plan.each)}، المجموع ${fmt(plan.payable)}. الهاتف: ${$("[data-eway-phone]", sheet).value.trim()}`,
+          );
+        } catch {
+          sheet.hidden = true;
+          btn.disabled = false;
+          btn.textContent = "ادفع القسط الأول وأكمل الطلب";
+        }
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      if (!form.reportValidity()) return;
+      if (isEway() && sheet) return openSheet();
+      placeOrder().catch(() => {});
     });
     refreshSummary();
   }

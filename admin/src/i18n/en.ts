@@ -426,6 +426,8 @@ export const en: Dict = {
   "settings.logo": "Logo",
   "settings.themeMoved": "Colors, fonts and the store look now live in the Studio — with templates and a live preview.",
   "settings.openStudio": "Open design",
+  "settings.eway": "eWAY instalments (demo)",
+  "settings.ewayHint": "Shows “Pay in instalments with eWAY” at checkout: 3 months interest-free or up to 12 months. Demo only — no money is charged.",
   "settings.theme": "Theme",
   "settings.primary": "Primary color",
   "settings.accent": "Accent color",

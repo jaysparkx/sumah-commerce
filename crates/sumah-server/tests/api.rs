@@ -401,6 +401,16 @@ async fn studio_design_drafts_publish_and_templates() {
     let (_, products) = h.page(&store.host, "/products", None).await;
     assert!(products.contains("--primary:#C9A44C"));
 
+    // eWAY instalments (demo) appear at checkout only when the merchant turns them on.
+    let (_, checkout) = h.page(&store.host, "/checkout", None).await;
+    assert!(!checkout.contains("data-paym"));
+    let (_, mut settings, _) = h.call("GET", &store.host, "/api/v1/admin/settings", cookie, None).await;
+    settings["eway"] = json!({ "enabled": true });
+    let (status, saved, _) = h.call("PUT", &store.host, "/api/v1/admin/settings", cookie, Some(settings)).await;
+    assert_eq!((status, saved["eway"]["enabled"].as_bool()), (StatusCode::OK, Some(true)));
+    let (_, checkout) = h.page(&store.host, "/checkout", None).await;
+    assert!(checkout.contains("data-paym") && checkout.contains("قسّطها مع eWAY"));
+
     // A template preview renders with the manager's session.
     let (_, tpl) = h.page(&store.host, "/?preview=template:volt", cookie).await;
     assert!(tpl.contains("أحدث التقنيات في متجر اختبار"));

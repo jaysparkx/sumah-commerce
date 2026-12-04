@@ -4,7 +4,7 @@
 <section class="wrap block checkout" data-checkout>
   <form class="panel" data-checkout-form novalidate>
     <h1 class="page-title">إتمام الطلب</h1>
-    <p class="muted">لن تدفع شيئاً الآن — تدفع نقداً عند استلام الطلب.</p>
+    {% if shell.eway %}<p class="muted">اختر طريقة الدفع التي تناسبك.</p>{% else %}<p class="muted">لن تدفع شيئاً الآن — تدفع نقداً عند استلام الطلب.</p>{% endif %}
     <div class="form-grid">
       <label>الاسم الكامل<input name="customerName" required maxlength="120" autocomplete="name"></label>
       <label>رقم الهاتف<input name="phone" required inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX" autocomplete="tel"></label>
@@ -12,9 +12,59 @@
       <label class="span-2">العنوان بالتفصيل<textarea name="address" required maxlength="400" rows="3" placeholder="المنطقة، أقرب نقطة دالة، رقم الدار"></textarea></label>
       <label class="span-2">ملاحظات (اختياري)<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
     </div>
+    {% if shell.eway %}
+    <fieldset class="paym" data-paym>
+      <legend>طريقة الدفع</legend>
+      <label class="paym-opt"><input type="radio" name="payment" value="cod" checked>
+        <span class="paym-card"><span class="paym-icon"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#cash"/></svg></span>
+          <span class="paym-text"><strong>الدفع عند الاستلام</strong><small>ادفع نقداً عند وصول طلبك</small></span></span></label>
+      <label class="paym-opt"><input type="radio" name="payment" value="eway">
+        <span class="paym-card"><img class="paym-logo" src="/static/eway-icon.svg" alt="" width="40" height="40">
+          <span class="paym-text"><strong>قسّطها مع eWAY <em class="demo-tag">تجريبي</em></strong><small data-eway-teaser>٣ أشهر بدون فوائد — أو حتى ١٢ شهراً</small></span></span></label>
+      <div class="eway-plans" data-eway-plans hidden>
+        <p class="eway-plans-title">اختر خطة التقسيط</p>
+        <div class="eway-plan-list" data-eway-list></div>
+        <div class="eway-schedule" data-eway-schedule></div>
+        <p class="eway-fine">تدفع القسط الأول اليوم والباقي شهرياً. ٣ أشهر بدون أي فوائد، والخطط الأطول برسوم شهرية واضحة. غرامة التأخير ٥٪ من القسط المتأخر.</p>
+      </div>
+    </fieldset>
+    {% endif %}
     <div class="callout"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#info"/></svg><span>سنتصل بك لتأكيد الطلب قبل التجهيز، ويمكنك متابعة حالته من رابط التتبع.</span></div>
     <p class="form-error" data-error role="alert" hidden></p>
     <button class="btn btn-primary btn-lg btn-block" type="submit" data-submit {% if !shell.accepting_orders %}disabled{% endif %}>تأكيد الطلب — الدفع عند الاستلام</button>
+    {% if shell.eway %}
+    <div class="eway-sheet" data-eway-sheet hidden>
+      <div class="eway-backdrop" data-eway-close></div>
+      <div class="eway-panel" role="dialog" aria-modal="true" aria-labelledby="eway-title">
+        <div class="eway-head"><img src="/static/eway-mark.svg" alt="" height="20"><b class="eway-word">eWAY</b><span class="demo-tag">وضع تجريبي</span><button type="button" class="eway-x" data-eway-close aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#close"/></svg></button></div>
+        <div class="eway-body" data-eway-step="phone">
+          <h2 id="eway-title">ادفع على أقساط مع eWAY</h2>
+          <p class="eway-sum" data-eway-summary></p>
+          <label>رقم الهاتف المسجّل في eWAY<input data-eway-phone inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX"></label>
+          <button type="button" class="eway-btn" data-eway-next="otp">إرسال رمز التحقق</button>
+          <p class="eway-note">هذا عرض تجريبي — لن يُخصم أي مبلغ ولن تُرسل رسالة حقيقية.</p>
+        </div>
+        <div class="eway-body" data-eway-step="otp" hidden>
+          <h2>أدخل رمز التحقق</h2>
+          <p class="eway-note">أرسلنا رمزاً من ٤ أرقام إلى <b dir="ltr" data-eway-phone-echo></b>. (في التجربة: أي ٤ أرقام)</p>
+          <input class="eway-otp" data-eway-otp inputmode="numeric" maxlength="4" dir="ltr" placeholder="• • • •" aria-label="رمز التحقق">
+          <button type="button" class="eway-btn" data-eway-next="check">تحقق</button>
+        </div>
+        <div class="eway-body" data-eway-step="check" hidden>
+          <div class="eway-spinner" aria-hidden="true"></div>
+          <h2>نراجع طلبك…</h2>
+          <p class="eway-note">نتحقق من الحد المتاح لك خلال ثوانٍ.</p>
+        </div>
+        <div class="eway-body" data-eway-step="approved" hidden>
+          <div class="eway-ok" aria-hidden="true"><svg class="i"><use href="/static/icons.svg#check"/></svg></div>
+          <h2>تمت الموافقة 🎉</h2>
+          <div class="eway-schedule" data-eway-final></div>
+          <button type="button" class="eway-btn" data-eway-pay>ادفع القسط الأول وأكمل الطلب</button>
+          <p class="eway-note">تجريبي: سيُسجَّل الطلب في المتجر مع خطة التقسيط، بدون أي دفع فعلي.</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
   </form>
   <aside class="panel summary">
     <h2>ملخص الطلب</h2>
