@@ -194,19 +194,19 @@
   let lastTotal = 0;
 
   // ---------- eWAY instalments (demo: the plan is shown and noted on the order; no money moves) ----------
-  // Pricing ladder: up to 3 months interest-free; longer plans a monthly rate rising with length.
-  const EWAY_PLANS = [
-    { months: 3, rate: 0 },
-    { months: 6, rate: 0.015 },
-    { months: 12, rate: 0.02 },
-  ];
+  // Pricing ladder (2–12 months): up to 3 months interest-free, then a monthly rate rising with length.
+  const EWAY_MIN = 2;
+  const EWAY_MAX = 12;
+  const ewayRate = (months) => (months <= 3 ? 0 : months <= 6 ? 0.015 : months <= 9 ? 0.0175 : 0.02);
   let ewayMonths = 3;
   const roundUp = (minor) => (currency === "USD" ? Math.ceil(minor) : Math.ceil(minor / 250) * 250);
-  const ewayPlan = (total, p) => {
-    const fee = Math.round(total * p.rate * p.months);
-    const each = roundUp((total + fee) / p.months);
-    return { ...p, fee, each, payable: each * p.months };
+  const ewayPlan = (total, months) => {
+    const rate = ewayRate(months);
+    const fee = Math.round(total * rate * months);
+    const each = roundUp((total + fee) / months);
+    return { months, rate, fee, each, payable: each * months };
   };
+  const monthsLabel = (m) => (m === 2 ? "شهران" : m <= 10 ? `${m} أشهر` : `${m} شهراً`);
   const ewayScheduleHtml = (plan) => {
     const rows = [];
     for (let i = 0; i < plan.months; i++) {
@@ -214,32 +214,34 @@
       d.setMonth(d.getMonth() + i);
       const when = i === 0 ? "اليوم" : d.toLocaleDateString("ar-IQ-u-nu-latn", { day: "numeric", month: "long" });
       if (i < 3 || i === plan.months - 1) rows.push(`<li><span>${when}</span><b>${fmt(plan.each)}</b></li>`);
-      else if (i === 3) rows.push(`<li class="more"><span>…</span><span>${plan.months - 4} أقساط أخرى</span></li>`);
+      else if (i === 3 && plan.months > 4) rows.push(`<li class="more"><span>…</span><span>${plan.months - 4} أقساط أخرى</span></li>`);
     }
-    const pct = (plan.rate * 100).toFixed(plan.rate === 0.015 ? 1 : 0);
+    const pct = String(+(plan.rate * 100).toFixed(2));
     return `<ol class="eway-steps">${rows.join("")}</ol>
       <div class="row"><span>${plan.rate ? `الرسوم (${pct}٪ شهرياً)` : "الرسوم"}</span><span>${plan.rate ? fmt(plan.fee) : "بدون فوائد"}</span></div>
-      <div class="row total"><span>المجموع على ${plan.months} أشهر</span><strong>${fmt(plan.payable)}</strong></div>`;
+      <div class="row total"><span>المجموع على ${monthsLabel(plan.months)}</span><strong>${fmt(plan.payable)}</strong></div>`;
   };
   function renderEway() {
     const box = $("[data-eway-plans]");
     if (!box || !lastTotal) return;
-    const plans = EWAY_PLANS.map((p) => ewayPlan(lastTotal, p));
-    $("[data-eway-teaser]").textContent = `من ${fmt(plans[plans.length - 1].each)} شهرياً · ٣ أشهر بدون فوائد`;
-    $("[data-eway-list]").innerHTML = plans
-      .map(
-        (p) => `<button type="button" class="eway-plan" data-months="${p.months}" aria-pressed="${p.months === ewayMonths}">
-          <span class="eway-plan-m">${p.months} أشهر</span><b>${fmt(p.each)}</b><small>${p.rate ? "شهرياً" : "شهرياً · بدون فوائد"}</small></button>`,
-      )
-      .join("");
-    $("[data-eway-schedule]").innerHTML = ewayScheduleHtml(plans.find((p) => p.months === ewayMonths));
-    $$("[data-eway-list] [data-months]").forEach((b) =>
-      b.addEventListener("click", () => {
-        ewayMonths = Number(b.dataset.months);
-        renderEway();
-      }),
-    );
+    const plan = ewayPlan(lastTotal, ewayMonths);
+    const longest = ewayPlan(lastTotal, EWAY_MAX);
+    $("[data-eway-teaser]").textContent = `من ${fmt(longest.each)} شهرياً · شهران و٣ أشهر بدون فوائد`;
+    $("[data-eway-months-out]").textContent = monthsLabel(ewayMonths);
+    const range = $("[data-eway-range]");
+    range.value = String(ewayMonths);
+    range.style.setProperty("--fill", `${((ewayMonths - EWAY_MIN) / (EWAY_MAX - EWAY_MIN)) * 100}%`);
+    $("[data-eway-quote]").innerHTML = `<div><small>القسط الشهري</small><b>${fmt(plan.each)}</b></div>
+      <div><small>تدفع اليوم</small><b>${fmt(plan.each)}</b></div>
+      <div><small>${plan.rate ? "الرسوم الشهرية" : "الفوائد"}</small><b class="${plan.rate ? "" : "free"}">${plan.rate ? String(+(plan.rate * 100).toFixed(2)) + "٪" : "بدون"}</b></div>`;
+    $("[data-eway-schedule]").innerHTML = ewayScheduleHtml(plan);
   }
+  const ewayRange = $("[data-eway-range]");
+  if (ewayRange)
+    ewayRange.addEventListener("input", () => {
+      ewayMonths = Math.min(EWAY_MAX, Math.max(EWAY_MIN, Number(ewayRange.value) || 3));
+      renderEway();
+    });
   async function refreshSummary() {
     const lines = cart.read();
     const target = $("[data-summary-lines]");
@@ -316,10 +318,10 @@
     // eWAY sheet: phone → code → review → approved → order placed with the plan noted.
     const sheet = $("[data-eway-sheet]");
     const step = (name) => $$("[data-eway-step]", sheet).forEach((el) => (el.hidden = el.dataset.ewayStep !== name));
-    const currentPlan = () => ewayPlan(lastTotal, EWAY_PLANS.find((p) => p.months === ewayMonths));
+    const currentPlan = () => ewayPlan(lastTotal, ewayMonths);
     const openSheet = () => {
       const plan = currentPlan();
-      $("[data-eway-summary]", sheet).innerHTML = `${fmt(lastTotal)} على ${plan.months} أشهر — <b>${fmt(plan.each)}</b> شهرياً${plan.rate ? "" : " بدون فوائد"}`;
+      $("[data-eway-summary]", sheet).innerHTML = `${fmt(lastTotal)} على ${monthsLabel(plan.months)} — <b>${fmt(plan.each)}</b> شهرياً${plan.rate ? "" : " بدون فوائد"}`;
       $("[data-eway-phone]", sheet).value = new FormData(form).get("phone") || "";
       step("phone");
       sheet.hidden = false;
@@ -354,7 +356,7 @@
         btn.textContent = "جارٍ إكمال الطلب…";
         try {
           await placeOrder(
-            `الدفع: eWAY أقساط (تجريبي) — ${plan.months} أشهر × ${fmt(plan.each)}، المجموع ${fmt(plan.payable)}. الهاتف: ${$("[data-eway-phone]", sheet).value.trim()}`,
+            `الدفع: eWAY أقساط (تجريبي) — ${monthsLabel(plan.months)} × ${fmt(plan.each)}، المجموع ${fmt(plan.payable)}. الهاتف: ${$("[data-eway-phone]", sheet).value.trim()}`,
           );
         } catch {
           sheet.hidden = true;

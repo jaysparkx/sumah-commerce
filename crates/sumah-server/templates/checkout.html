@@ -20,12 +20,17 @@
           <span class="paym-text"><strong>الدفع عند الاستلام</strong><small>ادفع نقداً عند وصول طلبك</small></span></span></label>
       <label class="paym-opt"><input type="radio" name="payment" value="eway">
         <span class="paym-card"><img class="paym-logo" src="/static/eway-icon.svg" alt="" width="40" height="40">
-          <span class="paym-text"><strong>قسّطها مع eWAY <em class="demo-tag">تجريبي</em></strong><small data-eway-teaser>٣ أشهر بدون فوائد — أو حتى ١٢ شهراً</small></span></span></label>
+          <span class="paym-text"><strong>قسّطها مع eWAY <em class="demo-tag">تجريبي</em></strong><small data-eway-teaser>من شهرين إلى ١٢ شهراً — شهران و٣ أشهر بدون فوائد</small></span></span></label>
       <div class="eway-plans" data-eway-plans hidden>
-        <p class="eway-plans-title">اختر خطة التقسيط</p>
-        <div class="eway-plan-list" data-eway-list></div>
+        <div class="eway-slider-head">
+          <p class="eway-plans-title">عدد الأشهر</p>
+          <output class="eway-months" data-eway-months-out>3 أشهر</output>
+        </div>
+        <input class="eway-range" type="range" min="2" max="12" step="1" value="3" data-eway-range aria-label="عدد أشهر التقسيط">
+        <div class="eway-scale" aria-hidden="true"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span></div>
+        <div class="eway-quote" data-eway-quote></div>
         <div class="eway-schedule" data-eway-schedule></div>
-        <p class="eway-fine">تدفع القسط الأول اليوم والباقي شهرياً. ٣ أشهر بدون أي فوائد، والخطط الأطول برسوم شهرية واضحة. غرامة التأخير ٥٪ من القسط المتأخر.</p>
+        <p class="eway-fine">تدفع القسط الأول اليوم والباقي شهرياً. شهران أو ٣ أشهر بدون أي فوائد، والخطط الأطول برسوم شهرية واضحة. غرامة التأخير ٥٪ من القسط المتأخر.</p>
       </div>
     </fieldset>
     {% endif %}
