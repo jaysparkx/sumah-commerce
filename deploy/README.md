@@ -31,6 +31,7 @@ docker compose -p sumah-commerce --env-file .env.server -f compose.coolify.yml
 | `TRAEFIK_ENABLE` | `false` until the switch |
 | `SUMAH_CORE_ALIAS` | `sumah-commerce-web` until the switch, then `sumah-store-web` (Core calls `http://sumah-store-web:3001`) |
 | `CERT_RESOLVER` | `letsencrypt` |
+| `SUMAH_DEMO` | `1` shows the demo-dashboard buttons for the seeded demo stores (`compose run --rm sumah sumah seed-demo`); never applies to Core-managed stores |
 
 ## 2. Build and start privately
 
