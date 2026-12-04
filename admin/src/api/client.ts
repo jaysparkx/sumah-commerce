@@ -196,6 +196,7 @@ export const api = {
     saveDraft: (layout: T.Layout, version: number) => put<T.StudioState>("/admin/studio/draft", { layout, version }),
     publish: () => post<T.StudioState>("/admin/studio/publish"),
     restore: (version: number) => post<T.StudioState>("/admin/studio/restore", { version }),
+    templates: () => get<{ templates: T.StudioTemplate[] }>("/admin/studio/templates"),
   },
 
   media: {

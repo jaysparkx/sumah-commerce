@@ -6,14 +6,14 @@ import { createAction } from "~/lib/action";
 import { createLoader } from "~/lib/query";
 import { isHexColor } from "~/lib/contrast";
 import { t } from "~/i18n";
-import { Button } from "~/components/ui/Button";
+import { Button, LinkButton } from "~/components/ui/Button";
 import { Card, CardHeader, PageHeader } from "~/components/ui/Card";
 import { ImageField } from "~/components/ui/ImageUploader";
 import { Input, Textarea } from "~/components/ui/Input";
 import { QueryView } from "~/components/ui/QueryView";
 import { Select } from "~/components/ui/Select";
 import { Switch } from "~/components/ui/Switch";
-import { ThemeEditor } from "./ThemeEditor";
+import { IconPalette } from "~/components/ui/icons";
 
 export default function Settings() {
   const query = createLoader(() => api.settings.get());
@@ -71,8 +71,18 @@ export default function Settings() {
                 </div>
               </Card>
               <Card>
-                <CardHeader title={t("settings.theme")} />
-                <ThemeEditor theme={s.theme} onChange={(patch) => setS("theme", patch)} />
+                <div class="flex flex-wrap items-center gap-4">
+                  <span class="grid size-12 place-items-center rounded-2xl bg-surface-2">
+                    <IconPalette class="size-6" aria-hidden="true" />
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <p class="font-bold">{t("settings.theme")}</p>
+                    <p class="text-sm text-muted">{t("settings.themeMoved")}</p>
+                  </div>
+                  <LinkButton href="/studio?tab=design" variant="primary">
+                    {t("settings.openStudio")}
+                  </LinkButton>
+                </div>
               </Card>
               <div class="grid gap-5 lg:grid-cols-2">
                 <Card>

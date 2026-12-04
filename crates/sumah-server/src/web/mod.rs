@@ -40,7 +40,7 @@ pub struct Shell {
     pub tagline: String,
     pub logo: Option<String>,
     pub theme_css: String,
-    pub font_class: &'static str,
+    pub body_class: String,
     pub announcement: Option<String>,
     pub phone: String,
     pub whatsapp: Option<String>,
@@ -55,37 +55,26 @@ pub struct Shell {
     pub v: &'static str,
 }
 
+impl Shell {
+    /// Uses `theme` (a Studio draft or template theme) instead of the published design.
+    pub fn apply_theme(&mut self, theme: &serde_json::Value) {
+        let out = crate::design::render(theme);
+        self.theme_css = out.css;
+        self.body_class = out.body_class;
+    }
+}
+
 /// Cache-busting token for `/static` assets: changes on every server start (deploy).
 pub fn asset_version() -> &'static str {
     static VERSION: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     VERSION.get_or_init(|| chrono::Utc::now().timestamp().to_string())
 }
 
-fn safe_color(value: &str, fallback: &'static str) -> String {
-    if value.len() == 7 && value.starts_with('#') && value[1..].bytes().all(|b| b.is_ascii_hexdigit()) {
-        value.to_string()
-    } else {
-        fallback.to_string()
-    }
-}
-
 impl Shell {
     pub fn of(store: &Store) -> Self {
         let s = &store.settings;
         let text = |path: &[&str]| store.setting_str(path);
-        let radius = match s["theme"]["radius"].as_str() {
-            Some("none") => "0px",
-            Some("sm") => "6px",
-            Some("lg") => "20px",
-            _ => "12px",
-        };
-        let theme_css = format!(
-            "--primary:{};--accent:{};--bg:{};--fg:{};--radius:{radius};",
-            safe_color(&text(&["theme", "primary"]), "#012462"),
-            safe_color(&text(&["theme", "accent"]), "#0271C6"),
-            safe_color(&text(&["theme", "background"]), "#F7F9FC"),
-            safe_color(&text(&["theme", "foreground"]), "#0B1220"),
-        );
+        let theme = crate::design::render(&crate::design::published(s));
         let announcement = (s["announcement"]["enabled"].as_bool() == Some(true))
             .then(|| text(&["announcement", "text"]))
             .filter(|t| !t.is_empty());
@@ -96,12 +85,8 @@ impl Shell {
             store_name: store.name.clone(),
             tagline: text(&["tagline"]),
             logo,
-            theme_css,
-            font_class: match s["theme"]["font"].as_str() {
-                Some("cairo") => "font-cairo",
-                Some("ibm-plex") => "font-plex",
-                _ => "font-tajawal",
-            },
+            theme_css: theme.css,
+            body_class: theme.body_class,
             announcement,
             phone: text(&["phone"]),
             whatsapp,

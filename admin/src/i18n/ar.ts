@@ -445,6 +445,8 @@ export const ar = {
   "settings.currency": "العملة",
   "settings.currencyHint": "لا يمكن تغيير العملة بعد وجود طلبات.",
   "settings.logo": "الشعار",
+  "settings.themeMoved": "الألوان والخطوط وشكل المتجر صارت في الاستوديو — مع قوالب جاهزة ومعاينة مباشرة.",
+  "settings.openStudio": "افتح التصميم",
   "settings.theme": "المظهر",
   "settings.primary": "اللون الأساسي",
   "settings.accent": "اللون الثانوي",

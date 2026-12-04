@@ -10,10 +10,10 @@ interface ModalProps {
   title: string;
   description?: string;
   footer?: JSX.Element;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
-const widths = { sm: "max-w-sm", md: "max-w-md", lg: "max-w-2xl" };
+const widths = { sm: "max-w-sm", md: "max-w-md", lg: "max-w-2xl", xl: "max-w-6xl" };
 
 /** Centered modal on desktop; bottom sheet on mobile. */
 export function Modal(props: ParentProps<ModalProps>) {

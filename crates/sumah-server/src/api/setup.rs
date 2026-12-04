@@ -1,5 +1,6 @@
 //! Store settings and the Studio (home page layout drafts, publishing, history).
 
+use crate::design;
 use crate::{
     auth::{Auth, Role},
     db,
@@ -9,17 +10,6 @@ use crate::{
 use axum::{extract::State, Json};
 use serde::Deserialize;
 use serde_json::{json, Value};
-
-const SECTION_TYPES: [&str; 8] = [
-    "hero",
-    "categories",
-    "products",
-    "banner",
-    "features",
-    "testimonials",
-    "faq",
-    "text",
-];
 
 fn is_hex_color(value: &Value) -> bool {
     value
@@ -91,7 +81,11 @@ pub async fn get_settings(auth: Auth) -> AppResult<Json<Value>> {
 
 pub async fn put_settings(State(state): State<AppState>, auth: Auth, Json(input): Json<Value>) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
-    let settings = sanitize_settings(&input)?;
+    let mut settings = sanitize_settings(&input)?;
+    // The storefront design is owned by the Studio (written on publish); keep it.
+    if auth.store.settings["design"].is_object() {
+        settings["design"] = auth.store.settings["design"].clone();
+    }
     let name = settings["name"].as_str().unwrap_or_default().to_string();
     let mut currency = auth.store.currency.code().to_string();
     if let Some(wanted) = input["currency"].as_str().filter(|c| *c != currency) {
@@ -137,34 +131,50 @@ pub async fn put_settings(State(state): State<AppState>, auth: Auth, Json(input)
     Ok(Json(settings_json(&name, &currency, &settings)))
 }
 
-/// Validates a Studio layout: known section types, bounded sizes, plain-text props only.
+/// Validates a Studio layout: a whitelisted theme plus known section types/variants with
+/// whitelisted styles and bounded plain-data props.
+#[cfg(test)]
 pub fn validate_layout(layout: &Value) -> AppResult<Value> {
+    validate_layout_with(layout, &Value::Null)
+}
+
+pub fn validate_layout_with(layout: &Value, base_theme: &Value) -> AppResult<Value> {
     let sections = layout["sections"]
         .as_array()
         .ok_or_else(|| AppError::invalid("layout", "تصميم غير صالح."))?;
-    if sections.len() > 30 {
-        return Err(AppError::invalid("layout", "الحد الأقصى 30 قسماً في الصفحة."));
+    if sections.len() > 40 {
+        return Err(AppError::invalid("layout", "الحد الأقصى 40 قسماً في الصفحة."));
     }
     let mut out = Vec::with_capacity(sections.len());
     for section in sections {
-        let kind = section["type"]
-            .as_str()
-            .filter(|t| SECTION_TYPES.contains(t))
-            .ok_or_else(|| AppError::invalid("layout", "نوع قسم غير معروف."))?;
+        let kind = section["type"].as_str().unwrap_or_default();
+        let variants = design::section_variants(kind).ok_or_else(|| AppError::invalid("layout", "نوع قسم غير معروف."))?;
         let id = section["id"]
             .as_str()
             .filter(|i| !i.is_empty() && i.len() <= 64)
             .ok_or_else(|| AppError::invalid("layout", "معرّف القسم مفقود."))?;
+        let variant = section["variant"].as_str().filter(|v| variants.contains(v)).unwrap_or(variants[0]);
         let props = section["props"].clone();
         if !props.is_object() || props.to_string().len() > 20_000 {
             return Err(AppError::invalid("layout", "محتوى القسم كبير جداً."));
         }
-        out.push(json!({ "id": id, "type": kind, "props": props }));
+        out.push(json!({ "id": id, "type": kind, "variant": variant, "style": design::sanitize_style(&section["style"]), "props": props }));
     }
-    Ok(json!({ "sections": out }))
+    let theme = design::sanitize_theme(&layout["theme"], base_theme);
+    Ok(json!({ "theme": theme, "sections": out }))
 }
 
-async fn studio_state(tx: &mut db::Tx, store_id: uuid::Uuid) -> AppResult<Value> {
+/// Draft as stored, with a theme filled in from the published design when it has none yet.
+fn complete_draft(draft: Value, settings: &Value) -> Value {
+    if draft["theme"].is_object() {
+        return draft;
+    }
+    let mut draft = draft;
+    draft["theme"] = design::published(settings);
+    draft
+}
+
+async fn studio_state(tx: &mut db::Tx, store_id: uuid::Uuid, settings: &Value) -> AppResult<Value> {
     let (draft, published, version, published_at): (Value, Option<Value>, i32, Option<chrono::DateTime<chrono::Utc>>) =
         sqlx::query_as("SELECT draft, published, version, published_at FROM storefront_layouts WHERE store_id = $1")
             .bind(store_id)
@@ -176,15 +186,16 @@ async fn studio_state(tx: &mut db::Tx, store_id: uuid::Uuid) -> AppResult<Value>
             .fetch_all(&mut **tx)
             .await?;
     Ok(json!({
-        "draft": draft, "published": published, "version": version, "publishedAt": published_at,
+        "draft": complete_draft(draft, settings), "published": published, "version": version, "publishedAt": published_at,
         "history": history.into_iter().map(|(v, at)| json!({ "version": v, "publishedAt": at })).collect::<Vec<_>>(),
     }))
 }
 
 pub async fn studio(State(state): State<AppState>, auth: Auth) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
+    let settings = auth.store.settings.clone();
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
-    let value = studio_state(&mut tx, auth.store.id).await?;
+    let value = studio_state(&mut tx, auth.store.id, &settings).await?;
     tx.commit().await?;
     Ok(Json(value))
 }
@@ -197,7 +208,8 @@ pub struct DraftInput {
 
 pub async fn save_draft(State(state): State<AppState>, auth: Auth, Json(input): Json<DraftInput>) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
-    let layout = validate_layout(&input.layout)?;
+    let settings = auth.store.settings.clone();
+    let layout = validate_layout_with(&input.layout, &design::published(&settings))?;
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
     let updated = sqlx::query("UPDATE storefront_layouts SET draft = $1, version = version + 1 WHERE store_id = $2 AND version = $3")
         .bind(&layout)
@@ -208,13 +220,14 @@ pub async fn save_draft(State(state): State<AppState>, auth: Auth, Json(input): 
     if updated.rows_affected() == 0 {
         return Err(AppError::stale());
     }
-    let value = studio_state(&mut tx, auth.store.id).await?;
+    let value = studio_state(&mut tx, auth.store.id, &settings).await?;
     tx.commit().await?;
     Ok(Json(value))
 }
 
 pub async fn publish(State(state): State<AppState>, auth: Auth) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
+    let mut settings = auth.store.settings.clone();
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
     let next: i32 = sqlx::query_scalar("SELECT coalesce(max(version),0) + 1 FROM storefront_releases WHERE store_id = $1")
         .bind(auth.store.id)
@@ -225,11 +238,21 @@ pub async fn publish(State(state): State<AppState>, auth: Auth) -> AppResult<Jso
         .bind(next)
         .execute(&mut *tx)
         .await?;
-    sqlx::query("UPDATE storefront_layouts SET published = draft, published_at = now(), version = version + 1 WHERE store_id = $1")
+    let draft: Value = sqlx::query_scalar(
+        "UPDATE storefront_layouts SET published = draft, published_at = now(), version = version + 1 WHERE store_id = $1 RETURNING draft",
+    )
+    .bind(auth.store.id)
+    .fetch_one(&mut *tx)
+    .await?;
+    // Every storefront page reads the design from the store settings (cached with the store).
+    let theme = complete_draft(draft, &settings)["theme"].clone();
+    settings["design"] = theme;
+    sqlx::query("UPDATE stores SET settings = $1 WHERE id = $2")
+        .bind(&settings)
         .bind(auth.store.id)
         .execute(&mut *tx)
         .await?;
-    let value = studio_state(&mut tx, auth.store.id).await?;
+    let value = studio_state(&mut tx, auth.store.id, &settings).await?;
     crate::audit::record(
         &mut tx,
         &auth,
@@ -240,6 +263,7 @@ pub async fn publish(State(state): State<AppState>, auth: Auth) -> AppResult<Jso
     )
     .await?;
     tx.commit().await?;
+    state.stores.invalidate(&auth.store.hostname);
     Ok(Json(value))
 }
 
@@ -250,6 +274,7 @@ pub struct RestoreInput {
 
 pub async fn restore(State(state): State<AppState>, auth: Auth, Json(input): Json<RestoreInput>) -> AppResult<Json<Value>> {
     auth.require(Role::Manager)?;
+    let settings = auth.store.settings.clone();
     let mut tx = db::tenant_tx(&state.pool, auth.store.id).await?;
     let updated = sqlx::query(
         "UPDATE storefront_layouts SET draft = r.layout, version = storefront_layouts.version + 1
@@ -262,7 +287,7 @@ pub async fn restore(State(state): State<AppState>, auth: Auth, Json(input): Jso
     if updated.rows_affected() == 0 {
         return Err(AppError::not_found());
     }
-    let value = studio_state(&mut tx, auth.store.id).await?;
+    let value = studio_state(&mut tx, auth.store.id, &settings).await?;
     crate::audit::record(
         &mut tx,
         &auth,
@@ -274,4 +299,10 @@ pub async fn restore(State(state): State<AppState>, auth: Auth, Json(input): Jso
     .await?;
     tx.commit().await?;
     Ok(Json(value))
+}
+
+/// Built-in store templates (theme + sections), personalised with the store name.
+pub async fn templates(auth: Auth) -> AppResult<Json<Value>> {
+    auth.require(Role::Manager)?;
+    Ok(Json(json!({ "templates": design::templates(&auth.store.name) })))
 }

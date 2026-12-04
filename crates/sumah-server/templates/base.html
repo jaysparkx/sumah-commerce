@@ -6,10 +6,11 @@
 <title>{% block title %}{{ shell.store_name }}{% endblock %}</title>
 <meta name="description" content="{{ shell.tagline }}">
 <meta name="theme-color" content="#EEF0F3">
+{% block head %}{% endblock %}
 <link rel="stylesheet" href="/static/store.css?v={{ shell.v }}">
 <style>:root{ {{ shell.theme_css|safe }} }</style>
 </head>
-<body class="{{ shell.font_class }}" data-currency="{{ shell.currency }}">
+<body class="{{ shell.body_class }}" data-currency="{{ shell.currency }}">
 {% if let Some(text) = shell.announcement %}<div class="announce"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#tag"/></svg><span>{{ text }}</span></div>{% endif %}
 <header class="top">
   <div class="wrap top-row">

@@ -424,6 +424,8 @@ export const en: Dict = {
   "settings.currency": "Currency",
   "settings.currencyHint": "The currency can't change once the store has orders.",
   "settings.logo": "Logo",
+  "settings.themeMoved": "Colors, fonts and the store look now live in the Studio — with templates and a live preview.",
+  "settings.openStudio": "Open design",
   "settings.theme": "Theme",
   "settings.primary": "Primary color",
   "settings.accent": "Accent color",

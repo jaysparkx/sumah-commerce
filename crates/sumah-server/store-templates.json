@@ -1,0 +1,4215 @@
+[
+ {
+  "id": "aurora",
+  "name": "أورورا",
+  "category": "general",
+  "description": "تصميم نظيف ومتوازن يناسب أي متجر — نقطة بداية ممتازة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#0B1220",
+    "accent": "#049193",
+    "background": "#F7F9FC",
+    "foreground": "#0B1220",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "tajawal",
+   "radius": "md",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-1",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "تسوّق بسهولة واطلب بالدفع عند الاستلام",
+     "eyebrow": "الدفع عند الاستلام · توصيل لكل المحافظات",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "كل المنتجات",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-2",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "tiles"
+   },
+   {
+    "id": "products-3",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-4",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "products-5",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "faq-6",
+    "type": "faq",
+    "props": {
+     "title": "أسئلة شائعة",
+     "items": [
+      {
+       "q": "كم يستغرق التوصيل؟",
+       "a": "داخل بغداد خلال ٢٤ ساعة، وباقي المحافظات من ٢ إلى ٣ أيام."
+      },
+      {
+       "q": "هل الدفع عند الاستلام؟",
+       "a": "نعم، تدفع نقداً عند وصول الطلب ولا تحتاج بطاقة."
+      },
+      {
+       "q": "هل يمكنني الاستبدال؟",
+       "a": "نعم، يمكنك الاستبدال خلال ٣ أيام إذا كان المنتج بحالته الأصلية."
+      }
+     ]
+    },
+    "variant": "list"
+   }
+  ]
+ },
+ {
+  "id": "lagoon",
+  "name": "لاغون",
+  "category": "general",
+  "description": "ألوان بحرية هادئة ومنتجات بارزة لمتاجر متعددة الأقسام.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#006D77",
+    "accent": "#E29578",
+    "background": "#F0FBFA",
+    "foreground": "#10302F",
+    "card": null
+   },
+   "font": "noto-kufi",
+   "headingFont": "noto-kufi",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "slideshow-7",
+    "type": "slideshow",
+    "props": {
+     "autoplay": true,
+     "items": [
+      {
+       "title": "تشكيلة جديدة كل أسبوع",
+       "text": "منتجات مختارة بعناية وبأسعار مناسبة",
+       "image": "",
+       "ctaLabel": "تسوّق الآن",
+       "ctaHref": "/products"
+      },
+      {
+       "title": "توصيل لكل العراق",
+       "text": "اطلب الآن وادفع عند الاستلام",
+       "image": "",
+       "ctaLabel": "اطلب الآن",
+       "ctaHref": "/products"
+      }
+     ]
+    },
+    "variant": "full"
+   },
+   {
+    "id": "categories-8",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "products-9",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "carousel"
+   },
+   {
+    "id": "offer-10",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "خصومات نهاية الأسبوع",
+     "text": "وفّر حتى ٣٠٪ على منتجات مختارة",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "accent"
+   },
+   {
+    "id": "products-11",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-12",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   },
+   {
+    "id": "testimonials-13",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "سارة",
+       "city": "بغداد",
+       "text": "الطلب وصل بسرعة والتغليف ممتاز.",
+       "rating": 5
+      },
+      {
+       "name": "علي",
+       "city": "البصرة",
+       "text": "أسعار حلوة وتعامل محترم.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "cards"
+   }
+  ]
+ },
+ {
+  "id": "mono",
+  "name": "مونو",
+  "category": "general",
+  "description": "بسيط بالأبيض والأسود، خطوط حادة ومساحات واسعة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#000000",
+    "accent": "#6B7280",
+    "background": "#FFFFFF",
+    "foreground": "#0A0A0A",
+    "card": null
+   },
+   "font": "ibm-plex",
+   "headingFont": "ibm-plex",
+   "radius": "none",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "airy",
+   "header": "centered",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-14",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "أقل، لكن أفضل.",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "تسوّق المجموعة",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "minimal"
+   },
+   {
+    "id": "products-15",
+    "type": "products",
+    "props": {
+     "title": "المجموعة الجديدة",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "categories-16",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "chips"
+   },
+   {
+    "id": "text-17",
+    "type": "text",
+    "props": {
+     "title": "قصتنا",
+     "body": "نختار كل قطعة بعناية لأننا نؤمن أن البساطة جودة.",
+     "eyebrow": "",
+     "ctaLabel": "",
+     "ctaHref": "/products"
+    },
+    "variant": "plain",
+    "style": {
+     "align": "center"
+    }
+   },
+   {
+    "id": "products-18",
+    "type": "products",
+    "props": {
+     "title": "الأكثر طلباً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 4,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "contact-19",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "band"
+   }
+  ]
+ },
+ {
+  "id": "bazaar",
+  "name": "بازار",
+  "category": "general",
+  "description": "روح السوق العراقي الأصيل بألوان دافئة وخط عربي مميز.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#7C2D12",
+    "accent": "#0F766E",
+    "background": "#FBF5E9",
+    "foreground": "#2B1B12",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "reem-kufi",
+   "radius": "md",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-20",
+    "type": "hero",
+    "props": {
+     "title": "أهلاً بكم في {store}",
+     "subtitle": "كل ما تحتاجه من السوق، يوصلك لباب البيت",
+     "eyebrow": "من السوق لبيتك",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "categories-21",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "circles"
+   },
+   {
+    "id": "products-22",
+    "type": "products",
+    "props": {
+     "title": "بضاعة جديدة",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-23",
+    "type": "banner",
+    "props": {
+     "title": "عروض الجمعة",
+     "text": "أسعار خاصة كل جمعة على منتجات مختارة",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "gradient"
+   },
+   {
+    "id": "products-24",
+    "type": "products",
+    "props": {
+     "title": "الأكثر طلباً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "steps-25",
+    "type": "steps",
+    "props": {
+     "title": "كيف تطلب؟",
+     "items": [
+      {
+       "title": "اختر منتجك",
+       "text": "تصفح وأضف ما يعجبك للسلة"
+      },
+      {
+       "title": "أكمل الطلب",
+       "text": "اكتب اسمك ورقمك وعنوانك فقط"
+      },
+      {
+       "title": "استلم وادفع",
+       "text": "يوصلك الطلب وتدفع عند الاستلام"
+      }
+     ]
+    },
+    "variant": "numbered"
+   },
+   {
+    "id": "contact-26",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "luxe",
+  "name": "لوكس",
+  "category": "general",
+  "description": "فخامة داكنة بلمسات ذهبية للمتاجر الراقية.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#D4AF37",
+    "accent": "#D4AF37",
+    "background": "#0C0C0E",
+    "foreground": "#F3EFE6",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "el-messiri",
+   "radius": "sm",
+   "buttons": "pill",
+   "buttonFill": "outline",
+   "cards": "border",
+   "density": "normal",
+   "header": "centered",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-27",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "تشكيلة حصرية لمن يقدّر التفاصيل",
+     "eyebrow": "مجموعة حصرية",
+     "image": "",
+     "ctaLabel": "استكشف المجموعة",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-28",
+    "type": "products",
+    "props": {
+     "title": "المختارات",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-29",
+    "type": "banner",
+    "props": {
+     "title": "صُنع ليدوم",
+     "text": "خامات فاخرة وتشطيب يدوي",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "features-30",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "award",
+       "title": "جودة مضمونة",
+       "text": "منتجات أصلية ١٠٠٪"
+      },
+      {
+       "icon": "gift",
+       "title": "تغليف فاخر",
+       "text": "جاهز للإهداء"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل خاص",
+       "text": "لكل المحافظات"
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "testimonials-31",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "نور",
+       "city": "أربيل",
+       "text": "تجربة راقية من أول رسالة إلى الاستلام.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "centered"
+   }
+  ]
+ },
+ {
+  "id": "volt",
+  "name": "فولت",
+  "category": "electronics",
+  "description": "داكن تقني بلمسات زرقاء — مثالي للإلكترونيات والأجهزة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#3B82F6",
+    "accent": "#22D3EE",
+    "background": "#0B0F17",
+    "foreground": "#E6EDF7",
+    "card": null
+   },
+   "font": "readex",
+   "headingFont": "readex",
+   "radius": "md",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "normal",
+   "header": "bar",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-32",
+    "type": "hero",
+    "props": {
+     "title": "أحدث التقنيات في {store}",
+     "subtitle": "أجهزة أصلية بضمان وتوصيل سريع",
+     "eyebrow": "ضمان على كل الأجهزة",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-33",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "products-34",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "carousel"
+   },
+   {
+    "id": "offer-35",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "عروض التقنية",
+     "text": "خصومات على السماعات والإكسسوارات",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "accent"
+   },
+   {
+    "id": "products-36",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-37",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "shield",
+       "title": "ضمان سنة",
+       "text": "على جميع الأجهزة"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل ٢٤ ساعة",
+       "text": "داخل بغداد"
+      },
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "بدون بطاقة"
+      }
+     ]
+    },
+    "variant": "row"
+   },
+   {
+    "id": "faq-38",
+    "type": "faq",
+    "props": {
+     "title": "أسئلة شائعة",
+     "items": [
+      {
+       "q": "كم يستغرق التوصيل؟",
+       "a": "داخل بغداد خلال ٢٤ ساعة، وباقي المحافظات من ٢ إلى ٣ أيام."
+      },
+      {
+       "q": "هل الدفع عند الاستلام؟",
+       "a": "نعم، تدفع نقداً عند وصول الطلب ولا تحتاج بطاقة."
+      },
+      {
+       "q": "هل يمكنني الاستبدال؟",
+       "a": "نعم، يمكنك الاستبدال خلال ٣ أيام إذا كان المنتج بحالته الأصلية."
+      }
+     ]
+    },
+    "variant": "columns"
+   }
+  ]
+ },
+ {
+  "id": "circuit",
+  "name": "سيركت",
+  "category": "electronics",
+  "description": "فاتح ونظيف للموبايلات والإكسسوارات.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#0F62FE",
+    "accent": "#00B3A4",
+    "background": "#F5F7FA",
+    "foreground": "#121619",
+    "card": null
+   },
+   "font": "ibm-plex",
+   "headingFont": "ibm-plex",
+   "radius": "md",
+   "buttons": "rounded",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-39",
+    "type": "hero",
+    "props": {
+     "title": "{store} للموبايلات والإكسسوارات",
+     "subtitle": "شواحن، كفرات، سماعات — كلها أصلية",
+     "eyebrow": "أصلي ١٠٠٪",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-40",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "chips"
+   },
+   {
+    "id": "products-41",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-42",
+    "type": "banner",
+    "props": {
+     "title": "اشحن أسرع",
+     "text": "شواحن سريعة بقدرات تصل إلى ٦٥ واط",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "overlay"
+   },
+   {
+    "id": "products-43",
+    "type": "products",
+    "props": {
+     "title": "عروض",
+     "subtitle": "",
+     "source": "sale",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-44",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   },
+   {
+    "id": "contact-45",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "pixel",
+  "name": "بكسل",
+  "category": "electronics",
+  "description": "ألوان نيون قوية لمتاجر الألعاب والجيمنغ.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#8B5CF6",
+    "accent": "#F43F5E",
+    "background": "#0D0A1A",
+    "foreground": "#F1EEFF",
+    "card": null
+   },
+   "font": "changa",
+   "headingFont": "changa",
+   "radius": "sm",
+   "buttons": "square",
+   "buttonFill": "gradient",
+   "cards": "border",
+   "density": "normal",
+   "header": "bar",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "slideshow-46",
+    "type": "slideshow",
+    "props": {
+     "autoplay": true,
+     "items": [
+      {
+       "title": "مستوى جديد من اللعب",
+       "text": "أجهزة وإكسسوارات أصلية",
+       "image": "",
+       "ctaLabel": "تسوّق الآن",
+       "ctaHref": "/products"
+      },
+      {
+       "title": "عروض الجيمرز",
+       "text": "خصومات على اليدات والسماعات",
+       "image": "",
+       "ctaLabel": "شوف العروض",
+       "ctaHref": "/products"
+      }
+     ]
+    },
+    "variant": "full"
+   },
+   {
+    "id": "categories-47",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "tiles"
+   },
+   {
+    "id": "products-48",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "carousel"
+   },
+   {
+    "id": "offer-49",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "تحدي الأسبوع",
+     "text": "اشترِ يدتين واحصل على خصم ١٥٪",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "dark"
+   },
+   {
+    "id": "products-50",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "stats-51",
+    "type": "stats",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "value": "+٥٠٠٠",
+       "label": "لاعب سعيد"
+      },
+      {
+       "value": "٢٤ ساعة",
+       "label": "توصيل بغداد"
+      },
+      {
+       "value": "١٠٠٪",
+       "label": "منتجات أصلية"
+      }
+     ]
+    },
+    "variant": "plain"
+   }
+  ]
+ },
+ {
+  "id": "tick",
+  "name": "تِك",
+  "category": "electronics",
+  "description": "أنيق وداكن للساعات والإكسسوارات الذكية.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#E5E5E5",
+    "accent": "#B8860B",
+    "background": "#0F1115",
+    "foreground": "#F2F2F2",
+    "card": null
+   },
+   "font": "readex",
+   "headingFont": "el-messiri",
+   "radius": "sm",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "normal",
+   "header": "centered",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-52",
+    "type": "hero",
+    "props": {
+     "title": "الوقت بأسلوبك",
+     "subtitle": "ساعات كلاسيكية وذكية بضمان",
+     "eyebrow": "{store}",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-53",
+    "type": "products",
+    "props": {
+     "title": "أحدث الساعات",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-54",
+    "type": "banner",
+    "props": {
+     "title": "هدية لا تُنسى",
+     "text": "تغليف هدايا مجاني مع كل ساعة",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "features-55",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "faq-56",
+    "type": "faq",
+    "props": {
+     "title": "أسئلة شائعة",
+     "items": [
+      {
+       "q": "كم يستغرق التوصيل؟",
+       "a": "داخل بغداد خلال ٢٤ ساعة، وباقي المحافظات من ٢ إلى ٣ أيام."
+      },
+      {
+       "q": "هل الدفع عند الاستلام؟",
+       "a": "نعم، تدفع نقداً عند وصول الطلب ولا تحتاج بطاقة."
+      },
+      {
+       "q": "هل يمكنني الاستبدال؟",
+       "a": "نعم، يمكنك الاستبدال خلال ٣ أيام إذا كان المنتج بحالته الأصلية."
+      }
+     ]
+    },
+    "variant": "list"
+   }
+  ]
+ },
+ {
+  "id": "silk",
+  "name": "حرير",
+  "category": "fashion",
+  "description": "ناعم وأنثوي لملابس وإكسسوارات النساء.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#B5838D",
+    "accent": "#E5989B",
+    "background": "#FBF6F3",
+    "foreground": "#3D2C2E",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "el-messiri",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-57",
+    "type": "hero",
+    "props": {
+     "title": "أناقتك تبدأ من {store}",
+     "subtitle": "تشكيلة الموسم الجديد وصلت",
+     "eyebrow": "مجموعة الموسم",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-58",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "circles"
+   },
+   {
+    "id": "products-59",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-60",
+    "type": "banner",
+    "props": {
+     "title": "فساتين السهرة",
+     "text": "تصاميم مختارة لكل مناسبة",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "overlay"
+   },
+   {
+    "id": "products-61",
+    "type": "products",
+    "props": {
+     "title": "الأكثر طلباً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "testimonials-62",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "زينب",
+       "city": "النجف",
+       "text": "القماش حلو جداً والمقاس مضبوط.",
+       "rating": 5
+      },
+      {
+       "name": "مريم",
+       "city": "بغداد",
+       "text": "أسرع توصيل جربته.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "features-63",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "tailor",
+  "name": "تيلور",
+  "category": "fashion",
+  "description": "رجالي كلاسيكي بخطوط واضحة وألوان محايدة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#1F2933",
+    "accent": "#B08D57",
+    "background": "#F4F4F2",
+    "foreground": "#111827",
+    "card": null
+   },
+   "font": "almarai",
+   "headingFont": "almarai",
+   "radius": "none",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "normal",
+   "header": "centered",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-64",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "قمصان، بدلات، وإكسسوارات رجالية",
+     "eyebrow": "مجموعة الرجال",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products",
+     "overlay": 50
+    },
+    "variant": "cover"
+   },
+   {
+    "id": "categories-65",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "tiles"
+   },
+   {
+    "id": "products-66",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "text-67",
+    "type": "text",
+    "props": {
+     "title": "القياس المثالي",
+     "body": "دليل مقاسات واضح لكل قطعة، واستبدال سهل إذا ما ناسبك المقاس.",
+     "eyebrow": "",
+     "ctaLabel": "",
+     "ctaHref": "/products"
+    },
+    "variant": "panel"
+   },
+   {
+    "id": "products-68",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-69",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "abaya",
+  "name": "عباءة",
+  "category": "fashion",
+  "description": "راقٍ ومحتشم للعبايات والأزياء المحتشمة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#3E2C23",
+    "accent": "#C2A878",
+    "background": "#F7F3EE",
+    "foreground": "#2A1F19",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "amiri",
+   "radius": "sm",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "airy",
+   "header": "centered",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-70",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "عبايات بتصاميم راقية وأقمشة فاخرة",
+     "eyebrow": "تشكيلة جديدة",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-71",
+    "type": "products",
+    "props": {
+     "title": "أحدث العبايات",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-72",
+    "type": "banner",
+    "props": {
+     "title": "تفصيل حسب الطلب",
+     "text": "اختاري المقاس والقماش ونفصّلها لك",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "gradient"
+   },
+   {
+    "id": "steps-73",
+    "type": "steps",
+    "props": {
+     "title": "تفصيل بثلاث خطوات",
+     "items": [
+      {
+       "title": "اختاري التصميم",
+       "text": "من التشكيلة أو أرسلي صورة"
+      },
+      {
+       "title": "أرسلي المقاسات",
+       "text": "الطول والعرض فقط"
+      },
+      {
+       "title": "استلمي عبايتك",
+       "text": "خلال ٥ أيام"
+      }
+     ]
+    },
+    "variant": "numbered"
+   },
+   {
+    "id": "testimonials-74",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "فاطمة",
+       "city": "كربلاء",
+       "text": "التفصيل دقيق والقماش ممتاز.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "contact-75",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "sneaker",
+  "name": "سنيكر",
+  "category": "fashion",
+  "description": "جريء ورياضي للأحذية وملابس الشارع.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#111111",
+    "accent": "#FF4D00",
+    "background": "#FFFFFF",
+    "foreground": "#111111",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "changa",
+   "radius": "sm",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "normal",
+   "header": "bar",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-76",
+    "type": "hero",
+    "props": {
+     "title": "خطوتك الجاية",
+     "subtitle": "أحذية أصلية بأحدث الموديلات",
+     "eyebrow": "{store}",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products",
+     "overlay": 40
+    },
+    "variant": "cover"
+   },
+   {
+    "id": "products-77",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "carousel"
+   },
+   {
+    "id": "categories-78",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "chips"
+   },
+   {
+    "id": "offer-79",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "دروب الجمعة",
+     "text": "موديلات محدودة — لا تفوتك",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "accent"
+   },
+   {
+    "id": "products-80",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-81",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "pearl",
+  "name": "لؤلؤة",
+  "category": "fashion",
+  "description": "فاخر وناعم للمجوهرات والإكسسوارات.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#2B2B2B",
+    "accent": "#C5A572",
+    "background": "#FAF8F5",
+    "foreground": "#1F1F1F",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "el-messiri",
+   "radius": "none",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "airy",
+   "header": "centered",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-82",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "قطع تلمع معك في كل مناسبة",
+     "eyebrow": "مجوهرات وإكسسوارات",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-83",
+    "type": "products",
+    "props": {
+     "title": "المختارات",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-84",
+    "type": "banner",
+    "props": {
+     "title": "هدايا لمن تحب",
+     "text": "تغليف فاخر وبطاقة إهداء مجاناً",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "features-85",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "award",
+       "title": "ذهب وفضة أصلية",
+       "text": "بشهادة ضمان"
+      },
+      {
+       "icon": "gift",
+       "title": "تغليف هدايا",
+       "text": "مجاني مع كل طلب"
+      },
+      {
+       "icon": "shield",
+       "title": "ضمان الجودة",
+       "text": "على كل قطعة"
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "faq-86",
+    "type": "faq",
+    "props": {
+     "title": "أسئلة شائعة",
+     "items": [
+      {
+       "q": "كم يستغرق التوصيل؟",
+       "a": "داخل بغداد خلال ٢٤ ساعة، وباقي المحافظات من ٢ إلى ٣ أيام."
+      },
+      {
+       "q": "هل الدفع عند الاستلام؟",
+       "a": "نعم، تدفع نقداً عند وصول الطلب ولا تحتاج بطاقة."
+      },
+      {
+       "q": "هل يمكنني الاستبدال؟",
+       "a": "نعم، يمكنك الاستبدال خلال ٣ أيام إذا كان المنتج بحالته الأصلية."
+      }
+     ]
+    },
+    "variant": "list"
+   }
+  ]
+ },
+ {
+  "id": "glow",
+  "name": "جلو",
+  "category": "beauty",
+  "description": "وردي مشرق لمستحضرات التجميل والعناية بالبشرة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#D63384",
+    "accent": "#FFB3C6",
+    "background": "#FFF5F7",
+    "foreground": "#3A1028",
+    "card": null
+   },
+   "font": "readex",
+   "headingFont": "readex",
+   "radius": "xl",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-87",
+    "type": "hero",
+    "props": {
+     "title": "إشراقتك تبدأ هنا",
+     "subtitle": "منتجات عناية أصلية مختارة لبشرتك",
+     "eyebrow": "{store}",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-88",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "circles"
+   },
+   {
+    "id": "products-89",
+    "type": "products",
+    "props": {
+     "title": "الجديد في العناية",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "offer-90",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "روتينك بخصم",
+     "text": "خصم ٢٠٪ عند شراء ٣ منتجات",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "accent"
+   },
+   {
+    "id": "products-91",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "steps-92",
+    "type": "steps",
+    "props": {
+     "title": "روتين بسيط",
+     "items": [
+      {
+       "title": "نظّفي",
+       "text": "غسول لطيف صباحاً ومساءً"
+      },
+      {
+       "title": "رطّبي",
+       "text": "مرطب يناسب نوع بشرتك"
+      },
+      {
+       "title": "احمي",
+       "text": "واقي شمس يومياً"
+      }
+     ]
+    },
+    "variant": "timeline"
+   },
+   {
+    "id": "testimonials-93",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "رُسل",
+       "city": "الموصل",
+       "text": "منتجات أصلية والنتيجة واضحة.",
+       "rating": 5
+      },
+      {
+       "name": "هبة",
+       "city": "بغداد",
+       "text": "التغليف مرتب جداً.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "cards"
+   }
+  ]
+ },
+ {
+  "id": "oud",
+  "name": "عود",
+  "category": "beauty",
+  "description": "داكن فاخر بلمسة ذهبية للعطور والبخور.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#C9A44C",
+    "accent": "#8C6D2C",
+    "background": "#121212",
+    "foreground": "#F5F1E8",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "amiri",
+   "radius": "sm",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "normal",
+   "header": "centered",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "contain",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-94",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "عطور شرقية وعود فاخر يدوم طويلاً",
+     "eyebrow": "عطور أصلية",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-95",
+    "type": "products",
+    "props": {
+     "title": "أشهر العطور",
+     "subtitle": "",
+     "source": "best",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-96",
+    "type": "banner",
+    "props": {
+     "title": "اصنع عطرك",
+     "text": "مزج خاص حسب ذوقك",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "features-97",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "sparkle",
+       "title": "ثبات عالي",
+       "text": "تركيز يدوم طوال اليوم"
+      },
+      {
+       "icon": "gift",
+       "title": "علب هدايا",
+       "text": "جاهزة للإهداء"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل آمن",
+       "text": "لكل المحافظات"
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "testimonials-98",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "حسين",
+       "city": "النجف",
+       "text": "أفضل عود جربته.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "contact-99",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "band"
+   }
+  ]
+ },
+ {
+  "id": "care",
+  "name": "كير",
+  "category": "beauty",
+  "description": "نظيف وموثوق للصيدليات ومنتجات الصحة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#0E7490",
+    "accent": "#10B981",
+    "background": "#F3F9FB",
+    "foreground": "#0F2A33",
+    "card": null
+   },
+   "font": "ibm-plex",
+   "headingFont": "ibm-plex",
+   "radius": "md",
+   "buttons": "rounded",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-100",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "منتجات صحة وعناية أصلية بأسعار مناسبة",
+     "eyebrow": "صيدلية موثوقة",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-101",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "products-102",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-103",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "shield",
+       "title": "منتجات مرخّصة",
+       "text": "من مصادر موثوقة"
+      },
+      {
+       "icon": "clock",
+       "title": "توصيل سريع",
+       "text": "خلال ٢٤ ساعة"
+      },
+      {
+       "icon": "chat",
+       "title": "استشارة مجانية",
+       "text": "اسأل الصيدلي على واتساب"
+      }
+     ]
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "products-104",
+    "type": "products",
+    "props": {
+     "title": "الأكثر طلباً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "faq-105",
+    "type": "faq",
+    "props": {
+     "title": "أسئلة شائعة",
+     "items": [
+      {
+       "q": "كم يستغرق التوصيل؟",
+       "a": "داخل بغداد خلال ٢٤ ساعة، وباقي المحافظات من ٢ إلى ٣ أيام."
+      },
+      {
+       "q": "هل الدفع عند الاستلام؟",
+       "a": "نعم، تدفع نقداً عند وصول الطلب ولا تحتاج بطاقة."
+      },
+      {
+       "q": "هل يمكنني الاستبدال؟",
+       "a": "نعم، يمكنك الاستبدال خلال ٣ أيام إذا كان المنتج بحالته الأصلية."
+      }
+     ]
+    },
+    "variant": "list"
+   },
+   {
+    "id": "contact-106",
+    "type": "contact",
+    "props": {
+     "title": "استشارة على واتساب",
+     "text": "صيدلانيّ مختص يجيب على أسئلتك.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "crumb",
+  "name": "كرمب",
+  "category": "food",
+  "description": "دافئ وشهي للمخابز والحلويات.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#8B4513",
+    "accent": "#F2B33D",
+    "background": "#FFF8EE",
+    "foreground": "#3B2414",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "reem-kufi",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "landscape",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-107",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "مخبوزات طازجة كل صباح",
+     "eyebrow": "طازج يومياً",
+     "image": "",
+     "ctaLabel": "اطلب الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "products-108",
+    "type": "products",
+    "props": {
+     "title": "من الفرن اليوم",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-109",
+    "type": "banner",
+    "props": {
+     "title": "طلبات المناسبات",
+     "text": "كيك وحلويات حسب الطلب لكل مناسبة",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "gradient"
+   },
+   {
+    "id": "categories-110",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "chips"
+   },
+   {
+    "id": "steps-111",
+    "type": "steps",
+    "props": {
+     "title": "كيف تطلب؟",
+     "items": [
+      {
+       "title": "اختر منتجك",
+       "text": "تصفح وأضف ما يعجبك للسلة"
+      },
+      {
+       "title": "أكمل الطلب",
+       "text": "اكتب اسمك ورقمك وعنوانك فقط"
+      },
+      {
+       "title": "استلم وادفع",
+       "text": "يوصلك الطلب وتدفع عند الاستلام"
+      }
+     ]
+    },
+    "variant": "numbered"
+   },
+   {
+    "id": "testimonials-112",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "أم علي",
+       "city": "بغداد",
+       "text": "الكيك طري والطعم خرافي.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "cards"
+   }
+  ]
+ },
+ {
+  "id": "ember",
+  "name": "إمبر",
+  "category": "food",
+  "description": "داكن وجريء للمطاعم والوجبات السريعة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#E85D04",
+    "accent": "#FFBA08",
+    "background": "#1A1210",
+    "foreground": "#FFF4E6",
+    "card": null
+   },
+   "font": "changa",
+   "headingFont": "changa",
+   "radius": "md",
+   "buttons": "rounded",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "normal",
+   "header": "bar",
+   "headerSearch": true,
+   "productRatio": "landscape",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-113",
+    "type": "hero",
+    "props": {
+     "title": "جوعان؟ {store} عنده الحل",
+     "subtitle": "وجبات ساخنة توصلك بأسرع وقت",
+     "eyebrow": "توصيل خلال ٤٥ دقيقة",
+     "image": "",
+     "ctaLabel": "اطلب وجبتك",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products",
+     "overlay": 55
+    },
+    "variant": "cover"
+   },
+   {
+    "id": "categories-114",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "chips"
+   },
+   {
+    "id": "products-115",
+    "type": "products",
+    "props": {
+     "title": "الأطباق الأكثر طلباً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "offer-116",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "وجبة العائلة",
+     "text": "٤ وجبات + مشروبات بسعر مميز",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "accent"
+   },
+   {
+    "id": "products-117",
+    "type": "products",
+    "props": {
+     "title": "القائمة",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 9,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "contact-118",
+    "type": "contact",
+    "props": {
+     "title": "اطلب بالتلفون",
+     "text": "أو راسلنا على واتساب وطلبك يوصل ساخن.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "band"
+   }
+  ]
+ },
+ {
+  "id": "brew",
+  "name": "برو",
+  "category": "food",
+  "description": "ألوان القهوة الدافئة لمحامص ومقاهي القهوة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#4B2E2A",
+    "accent": "#C08552",
+    "background": "#F3EDE6",
+    "foreground": "#2A1A17",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "reem-kufi",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-119",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "قهوة مختصة محمصة طازجة",
+     "eyebrow": "محمصة محلية",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "products-120",
+    "type": "products",
+    "props": {
+     "title": "محاصيل جديدة",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "text-121",
+    "type": "text",
+    "props": {
+     "title": "من الحبة إلى الفنجان",
+     "body": "نحمّص كميات صغيرة أسبوعياً لنضمن لك أطيب نكهة.",
+     "eyebrow": "",
+     "ctaLabel": "",
+     "ctaHref": "/products"
+    },
+    "variant": "panel"
+   },
+   {
+    "id": "products-122",
+    "type": "products",
+    "props": {
+     "title": "أدوات التحضير",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "carousel"
+   },
+   {
+    "id": "features-123",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "leaf",
+       "title": "حبوب مختارة",
+       "text": "من أفضل المزارع"
+      },
+      {
+       "icon": "clock",
+       "title": "تحميص أسبوعي",
+       "text": "طازجة دائماً"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل",
+       "text": "لكل المحافظات"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "harvest",
+  "name": "حصاد",
+  "category": "food",
+  "description": "أخضر منعش للبقالة والخضار والفواكه.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#2D6A4F",
+    "accent": "#F4A261",
+    "background": "#F6FBF4",
+    "foreground": "#1B3326",
+    "card": null
+   },
+   "font": "almarai",
+   "headingFont": "almarai",
+   "radius": "md",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "compact",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 5,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-124",
+    "type": "hero",
+    "props": {
+     "title": "{store} — طازج لبابك",
+     "subtitle": "خضار، فواكه، ومواد غذائية بأسعار السوق",
+     "eyebrow": "توصيل نفس اليوم",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-125",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "circles"
+   },
+   {
+    "id": "products-126",
+    "type": "products",
+    "props": {
+     "title": "عروض اليوم",
+     "subtitle": "",
+     "source": "sale",
+     "limit": 10,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "products-127",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 10,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-128",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "leaf",
+       "title": "طازج يومياً",
+       "text": "من المزرعة مباشرة"
+      },
+      {
+       "icon": "clock",
+       "title": "نفس اليوم",
+       "text": "للطلبات قبل ٢ ظهراً"
+      },
+      {
+       "icon": "cash",
+       "title": "ادفع عند الاستلام",
+       "text": "بدون تعقيد"
+      }
+     ]
+    },
+    "variant": "row"
+   },
+   {
+    "id": "steps-129",
+    "type": "steps",
+    "props": {
+     "title": "كيف تطلب؟",
+     "items": [
+      {
+       "title": "اختر منتجك",
+       "text": "تصفح وأضف ما يعجبك للسلة"
+      },
+      {
+       "title": "أكمل الطلب",
+       "text": "اكتب اسمك ورقمك وعنوانك فقط"
+      },
+      {
+       "title": "استلم وادفع",
+       "text": "يوصلك الطلب وتدفع عند الاستلام"
+      }
+     ]
+    },
+    "variant": "numbered"
+   }
+  ]
+ },
+ {
+  "id": "cocoa",
+  "name": "كاكاو",
+  "category": "food",
+  "description": "بني دافئ للحلويات والشوكولاتة الفاخرة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#5C3317",
+    "accent": "#E07A5F",
+    "background": "#FBF3EC",
+    "foreground": "#2E1A0E",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "el-messiri",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-130",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "شوكولاتة وحلويات تصنع يومك أحلى",
+     "eyebrow": "صنع يدوي",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-131",
+    "type": "products",
+    "props": {
+     "title": "المفضلة",
+     "subtitle": "",
+     "source": "best",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-132",
+    "type": "banner",
+    "props": {
+     "title": "علب الهدايا",
+     "text": "صمّم علبتك واختر النكهات",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "overlay"
+   },
+   {
+    "id": "products-133",
+    "type": "products",
+    "props": {
+     "title": "جديدنا",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "testimonials-134",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "دعاء",
+       "city": "البصرة",
+       "text": "أطيب شوكولاتة بالعراق.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "contact-135",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "honey",
+  "name": "عسل",
+  "category": "food",
+  "description": "ذهبي طبيعي للعسل والمنتجات العضوية.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#92400E",
+    "accent": "#F59E0B",
+    "background": "#FFFBEB",
+    "foreground": "#3A2108",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "reem-kufi",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-136",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "عسل طبيعي ١٠٠٪ من مناحل العراق",
+     "eyebrow": "طبيعي ومفحوص",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "products-137",
+    "type": "products",
+    "props": {
+     "title": "منتجاتنا",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-138",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "leaf",
+       "title": "طبيعي ١٠٠٪",
+       "text": "بدون إضافات"
+      },
+      {
+       "icon": "award",
+       "title": "مفحوص مخبرياً",
+       "text": "بشهادة جودة"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل آمن",
+       "text": "تغليف محكم"
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "text-139",
+    "type": "text",
+    "props": {
+     "title": "من المنحل إلى بيتك",
+     "body": "نتعامل مباشرة مع النحالين لنضمن لك عسلاً أصلياً بسعر عادل.",
+     "eyebrow": "",
+     "ctaLabel": "",
+     "ctaHref": "/products"
+    },
+    "variant": "panel",
+    "style": {
+     "align": "center"
+    }
+   },
+   {
+    "id": "faq-140",
+    "type": "faq",
+    "props": {
+     "title": "أسئلة شائعة",
+     "items": [
+      {
+       "q": "كيف أعرف أن العسل أصلي؟",
+       "a": "كل دفعة مفحوصة مخبرياً ونرسل الشهادة عند الطلب."
+      },
+      {
+       "q": "هل يتبلور العسل؟",
+       "a": "نعم، التبلور طبيعي ودليل على أصالة العسل."
+      }
+     ]
+    },
+    "variant": "list"
+   }
+  ]
+ },
+ {
+  "id": "fresh",
+  "name": "فريش",
+  "category": "food",
+  "description": "حيوي وملوّن للعصائر والأكل الصحي.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#16A34A",
+    "accent": "#F97316",
+    "background": "#F7FFF7",
+    "foreground": "#14301D",
+    "card": null
+   },
+   "font": "changa",
+   "headingFont": "changa",
+   "radius": "xl",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-141",
+    "type": "hero",
+    "props": {
+     "title": "طاقة طبيعية من {store}",
+     "subtitle": "عصائر طازجة وسلطات صحية",
+     "eyebrow": "صحي ولذيذ",
+     "image": "",
+     "ctaLabel": "اطلب الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "products-142",
+    "type": "products",
+    "props": {
+     "title": "القائمة",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "offer-143",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "اشتراك الأسبوع",
+     "text": "٧ عصائر بسعر ٥",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "accent"
+   },
+   {
+    "id": "features-144",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "leaf",
+       "title": "مكونات طازجة",
+       "text": "يومياً"
+      },
+      {
+       "icon": "heart",
+       "title": "بدون سكر مضاف",
+       "text": "صحي ١٠٠٪"
+      },
+      {
+       "icon": "clock",
+       "title": "توصيل سريع",
+       "text": "خلال ساعة"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "nest",
+  "name": "نِست",
+  "category": "home",
+  "description": "هادئ وعصري لديكور المنزل والإكسسوارات.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#3F4E4F",
+    "accent": "#A27B5C",
+    "background": "#F5F1EB",
+    "foreground": "#2C3333",
+    "card": null
+   },
+   "font": "noto-kufi",
+   "headingFont": "noto-kufi",
+   "radius": "md",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-145",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "لمسات بسيطة تغيّر شكل بيتك",
+     "eyebrow": "ديكور منزلي",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-146",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "products-147",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-148",
+    "type": "banner",
+    "props": {
+     "title": "غرفة المعيشة",
+     "text": "قطع مختارة لتنسيق متكامل",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "products-149",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-150",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "oak",
+  "name": "أوك",
+  "category": "home",
+  "description": "طبيعي وفسيح للأثاث والمفروشات.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#2F2A24",
+    "accent": "#8D6E4C",
+    "background": "#EFEBE6",
+    "foreground": "#1F1B16",
+    "card": null
+   },
+   "font": "almarai",
+   "headingFont": "almarai",
+   "radius": "none",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "airy",
+   "header": "bar",
+   "headerSearch": true,
+   "productRatio": "landscape",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-151",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "أثاث متين بتصاميم تعيش معك سنين",
+     "eyebrow": "صناعة محلية",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products",
+     "overlay": 45
+    },
+    "variant": "cover"
+   },
+   {
+    "id": "categories-152",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "tiles"
+   },
+   {
+    "id": "products-153",
+    "type": "products",
+    "props": {
+     "title": "أحدث القطع",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "stats-154",
+    "type": "stats",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "value": "+١٥",
+       "label": "سنة خبرة"
+      },
+      {
+       "value": "+٣٠٠٠",
+       "label": "بيت مفروش"
+      },
+      {
+       "value": "سنتين",
+       "label": "ضمان"
+      }
+     ]
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "steps-155",
+    "type": "steps",
+    "props": {
+     "title": "من الطلب للتركيب",
+     "items": [
+      {
+       "title": "اختر القطعة",
+       "text": "من المعرض أو الموقع"
+      },
+      {
+       "title": "حدد اللون والقياس",
+       "text": "نفصّل حسب طلبك"
+      },
+      {
+       "title": "نوصل ونركّب",
+       "text": "مجاناً داخل بغداد"
+      }
+     ]
+    },
+    "variant": "timeline"
+   },
+   {
+    "id": "contact-156",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "bloom",
+  "name": "بلوم",
+  "category": "home",
+  "description": "رومانسي وناعم لمحلات الورد والهدايا.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#7B2D43",
+    "accent": "#E8A0BF",
+    "background": "#FDF7F9",
+    "foreground": "#3A1420",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "amiri",
+   "radius": "xl",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-157",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "باقات ورد طبيعي توصل بنفس اليوم",
+     "eyebrow": "ورد طبيعي",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-158",
+    "type": "products",
+    "props": {
+     "title": "باقات اليوم",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "banner-159",
+    "type": "banner",
+    "props": {
+     "title": "مناسبتك علينا",
+     "text": "تنسيق ورد للأعراس والتخرج والمواليد",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "gradient"
+   },
+   {
+    "id": "steps-160",
+    "type": "steps",
+    "props": {
+     "title": "كيف تطلب؟",
+     "items": [
+      {
+       "title": "اختر الباقة",
+       "text": "أو اطلب تنسيق خاص"
+      },
+      {
+       "title": "اكتب بطاقتك",
+       "text": "رسالة بخط اليد"
+      },
+      {
+       "title": "نوصلها",
+       "text": "بنفس اليوم في بغداد"
+      }
+     ]
+    },
+    "variant": "numbered"
+   },
+   {
+    "id": "testimonials-161",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "رغد",
+       "city": "بغداد",
+       "text": "الورد وصل طازج وريحته حلوة.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "centered"
+   }
+  ]
+ },
+ {
+  "id": "gift",
+  "name": "جِفت",
+  "category": "home",
+  "description": "احتفالي وملوّن لمتاجر الهدايا والمناسبات.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#C1121F",
+    "accent": "#F4A261",
+    "background": "#FFF7F2",
+    "foreground": "#3A0A0E",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "reem-kufi",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-162",
+    "type": "hero",
+    "props": {
+     "title": "هدية تفرّح من {store}",
+     "subtitle": "هدايا لكل مناسبة مع تغليف مجاني",
+     "eyebrow": "تغليف مجاني",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-163",
+    "type": "categories",
+    "props": {
+     "title": "هدايا حسب المناسبة",
+     "limit": 12
+    },
+    "variant": "circles"
+   },
+   {
+    "id": "products-164",
+    "type": "products",
+    "props": {
+     "title": "الأكثر إهداءً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "offer-165",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "عرض المناسبات",
+     "text": "بطاقة إهداء مجانية مع كل طلب",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "dark"
+   },
+   {
+    "id": "products-166",
+    "type": "products",
+    "props": {
+     "title": "جديدنا",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "contact-167",
+    "type": "contact",
+    "props": {
+     "title": "تحتاج فكرة هدية؟",
+     "text": "قلّنا الميزانية والمناسبة ونقترح عليك.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "atelier",
+  "name": "أتيليه",
+  "category": "home",
+  "description": "حِرفي ودافئ للمنتجات اليدوية والفنية.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#9C6644",
+    "accent": "#7F5539",
+    "background": "#F8F4EF",
+    "foreground": "#2E2016",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "el-messiri",
+   "radius": "md",
+   "buttons": "pill",
+   "buttonFill": "gradient",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 3,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-168",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "قطع مصنوعة يدوياً بحب",
+     "eyebrow": "صناعة يدوية",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "products-169",
+    "type": "products",
+    "props": {
+     "title": "أحدث الأعمال",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "text-170",
+    "type": "text",
+    "props": {
+     "title": "خلف كل قطعة قصة",
+     "body": "كل منتج نصنعه بأيدينا، لذلك لا توجد قطعتان متطابقتان تماماً.",
+     "eyebrow": "",
+     "ctaLabel": "",
+     "ctaHref": "/products"
+    },
+    "variant": "plain",
+    "style": {
+     "align": "center",
+     "bg": "card"
+    }
+   },
+   {
+    "id": "products-171",
+    "type": "products",
+    "props": {
+     "title": "الأكثر طلباً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 6,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "testimonials-172",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "ياسمين",
+       "city": "السليمانية",
+       "text": "شغل يدوي متقن وتفاصيل جميلة.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "cards"
+   }
+  ]
+ },
+ {
+  "id": "tiny",
+  "name": "تايني",
+  "category": "kids",
+  "description": "مرح وناعم لملابس الأطفال والمواليد.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#FF6B6B",
+    "accent": "#4ECDC4",
+    "background": "#FFF9F0",
+    "foreground": "#2D3047",
+    "card": null
+   },
+   "font": "changa",
+   "headingFont": "changa",
+   "radius": "xl",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-173",
+    "type": "hero",
+    "props": {
+     "title": "{store} لأحلى الصغار",
+     "subtitle": "ملابس ناعمة وآمنة لطفلك",
+     "eyebrow": "قطن ١٠٠٪",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-174",
+    "type": "categories",
+    "props": {
+     "title": "حسب العمر",
+     "limit": 12
+    },
+    "variant": "circles"
+   },
+   {
+    "id": "products-175",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-176",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "heart",
+       "title": "خامات آمنة",
+       "text": "مناسبة لبشرة الأطفال"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال المقاس",
+       "text": "مجاناً"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل سريع",
+       "text": "لكل المحافظات"
+      }
+     ]
+    },
+    "variant": "centered"
+   },
+   {
+    "id": "products-177",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "faq-178",
+    "type": "faq",
+    "props": {
+     "title": "أسئلة شائعة",
+     "items": [
+      {
+       "q": "كم يستغرق التوصيل؟",
+       "a": "داخل بغداد خلال ٢٤ ساعة، وباقي المحافظات من ٢ إلى ٣ أيام."
+      },
+      {
+       "q": "هل الدفع عند الاستلام؟",
+       "a": "نعم، تدفع نقداً عند وصول الطلب ولا تحتاج بطاقة."
+      },
+      {
+       "q": "هل يمكنني الاستبدال؟",
+       "a": "نعم، يمكنك الاستبدال خلال ٣ أيام إذا كان المنتج بحالته الأصلية."
+      }
+     ]
+    },
+    "variant": "list"
+   }
+  ]
+ },
+ {
+  "id": "toybox",
+  "name": "توي بوكس",
+  "category": "kids",
+  "description": "ألوان مبهجة لمتاجر الألعاب.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#5B5BD6",
+    "accent": "#FFB703",
+    "background": "#F0F7FF",
+    "foreground": "#1E1B4B",
+    "card": null
+   },
+   "font": "changa",
+   "headingFont": "changa",
+   "radius": "xl",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "slideshow-179",
+    "type": "slideshow",
+    "props": {
+     "autoplay": true,
+     "items": [
+      {
+       "title": "ألعاب تنمّي الخيال",
+       "text": "ألعاب تعليمية وممتعة لكل الأعمار",
+       "image": "",
+       "ctaLabel": "تسوّق الآن",
+       "ctaHref": "/products"
+      },
+      {
+       "title": "هدايا الأعياد",
+       "text": "اختار هدية تفرّح طفلك",
+       "image": "",
+       "ctaLabel": "شوف الهدايا",
+       "ctaHref": "/products"
+      }
+     ]
+    },
+    "variant": "card"
+   },
+   {
+    "id": "categories-180",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "tiles"
+   },
+   {
+    "id": "products-181",
+    "type": "products",
+    "props": {
+     "title": "ألعاب جديدة",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "carousel"
+   },
+   {
+    "id": "offer-182",
+    "type": "offer",
+    "props": {
+     "eyebrow": "عرض محدود",
+     "title": "اشترِ ٢ والثالثة مجاناً",
+     "text": "على ألعاب مختارة",
+     "endsAt": "",
+     "ctaLabel": "احصل على العرض",
+     "ctaHref": "/products"
+    },
+    "variant": "accent"
+   },
+   {
+    "id": "products-183",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-184",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "stride",
+  "name": "سترايد",
+  "category": "sports",
+  "description": "حماسي وقوي للمستلزمات الرياضية.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#E63946",
+    "accent": "#1D3557",
+    "background": "#F4F6F8",
+    "foreground": "#0B1320",
+    "card": null
+   },
+   "font": "readex",
+   "headingFont": "changa",
+   "radius": "sm",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "flat",
+   "density": "normal",
+   "header": "bar",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "cover",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-185",
+    "type": "hero",
+    "props": {
+     "title": "تجاوز حدودك",
+     "subtitle": "ملابس وأدوات رياضية من {store}",
+     "eyebrow": "أداء أعلى",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products",
+     "overlay": 50
+    },
+    "variant": "cover"
+   },
+   {
+    "id": "categories-186",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "tiles"
+   },
+   {
+    "id": "products-187",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "carousel"
+   },
+   {
+    "id": "stats-188",
+    "type": "stats",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "value": "+٢٠٠",
+       "label": "منتج رياضي"
+      },
+      {
+       "value": "+٨٠٠٠",
+       "label": "رياضي سعيد"
+      },
+      {
+       "value": "٢٤ ساعة",
+       "label": "توصيل"
+      }
+     ]
+    },
+    "variant": "plain"
+   },
+   {
+    "id": "products-189",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-190",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "cash",
+       "title": "الدفع عند الاستلام",
+       "text": "ادفع نقداً عند وصول طلبك"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل لكل المحافظات",
+       "text": "نوصل لجميع محافظات العراق"
+      },
+      {
+       "icon": "return",
+       "title": "استبدال سهل",
+       "text": "استبدل خلال ٣ أيام من الاستلام"
+      }
+     ]
+    },
+    "variant": "row"
+   }
+  ]
+ },
+ {
+  "id": "paw",
+  "name": "باو",
+  "category": "more",
+  "description": "ودود ودافئ لمستلزمات الحيوانات الأليفة.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#E76F51",
+    "accent": "#2A9D8F",
+    "background": "#FFF8F0",
+    "foreground": "#264653",
+    "card": null
+   },
+   "font": "almarai",
+   "headingFont": "almarai",
+   "radius": "lg",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "shadow",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 4,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-191",
+    "type": "hero",
+    "props": {
+     "title": "{store} لأصدقائك الأليفين",
+     "subtitle": "أكل، ألعاب، وعناية للقطط والكلاب",
+     "eyebrow": "كل ما يحتاجه أليفك",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-192",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "circles"
+   },
+   {
+    "id": "products-193",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-194",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "heart",
+       "title": "منتجات آمنة",
+       "text": "مختارة بعناية"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل سريع",
+       "text": "لكل المحافظات"
+      },
+      {
+       "icon": "chat",
+       "title": "نصائح مجانية",
+       "text": "اسألنا على واتساب"
+      }
+     ]
+    },
+    "variant": "cards"
+   },
+   {
+    "id": "products-195",
+    "type": "products",
+    "props": {
+     "title": "الأكثر طلباً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 8,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "contact-196",
+    "type": "contact",
+    "props": {
+     "title": "عندك سؤال؟ كلّمنا",
+     "text": "فريقنا يرد عليك بسرعة على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "card"
+   }
+  ]
+ },
+ {
+  "id": "ink",
+  "name": "حبر",
+  "category": "more",
+  "description": "كلاسيكي هادئ للكتب والقرطاسية.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#264653",
+    "accent": "#E9C46A",
+    "background": "#FAF7F2",
+    "foreground": "#1D2D35",
+    "card": null
+   },
+   "font": "tajawal",
+   "headingFont": "amiri",
+   "radius": "sm",
+   "buttons": "pill",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "normal",
+   "header": "pill",
+   "headerSearch": true,
+   "productRatio": "portrait",
+   "productFit": "contain",
+   "productColumns": 5,
+   "mobileColumns": 2,
+   "headingSize": "l"
+  },
+  "sections": [
+   {
+    "id": "hero-197",
+    "type": "hero",
+    "props": {
+     "title": "{store}",
+     "subtitle": "كتب وروايات وقرطاسية لكل قارئ",
+     "eyebrow": "مكتبة",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "products-198",
+    "type": "products",
+    "props": {
+     "title": "إصدارات جديدة",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 10,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "categories-199",
+    "type": "categories",
+    "props": {
+     "title": "",
+     "limit": 12
+    },
+    "variant": "chips"
+   },
+   {
+    "id": "banner-200",
+    "type": "banner",
+    "props": {
+     "title": "تجهيزات المدارس",
+     "text": "كل القرطاسية بقائمة واحدة",
+     "eyebrow": "",
+     "image": "",
+     "ctaLabel": "اكتشف الآن",
+     "ctaHref": "/products"
+    },
+    "variant": "gradient"
+   },
+   {
+    "id": "products-201",
+    "type": "products",
+    "props": {
+     "title": "الأكثر مبيعاً",
+     "subtitle": "",
+     "source": "best",
+     "limit": 10,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "testimonials-202",
+    "type": "testimonials",
+    "props": {
+     "title": "ماذا يقول زبائننا",
+     "items": [
+      {
+       "name": "أحمد",
+       "city": "الديوانية",
+       "text": "الكتب أصلية والتغليف ممتاز.",
+       "rating": 5
+      }
+     ]
+    },
+    "variant": "cards"
+   }
+  ]
+ },
+ {
+  "id": "garage",
+  "name": "كراج",
+  "category": "more",
+  "description": "عملي وقوي لقطع غيار السيارات والعدد.",
+  "tags": [],
+  "theme": {
+   "colors": {
+    "primary": "#212529",
+    "accent": "#FFC300",
+    "background": "#F2F2F2",
+    "foreground": "#111111",
+    "card": null
+   },
+   "font": "changa",
+   "headingFont": "changa",
+   "radius": "none",
+   "buttons": "square",
+   "buttonFill": "solid",
+   "cards": "border",
+   "density": "compact",
+   "header": "bar",
+   "headerSearch": true,
+   "productRatio": "square",
+   "productFit": "contain",
+   "productColumns": 5,
+   "mobileColumns": 2,
+   "headingSize": "m"
+  },
+  "sections": [
+   {
+    "id": "hero-203",
+    "type": "hero",
+    "props": {
+     "title": "{store} لقطع الغيار",
+     "subtitle": "قطع أصلية وتجارية لكل السيارات",
+     "eyebrow": "مضمون ومجرّب",
+     "image": "",
+     "ctaLabel": "تسوّق الآن",
+     "ctaHref": "/products",
+     "cta2Label": "",
+     "cta2Href": "/products"
+    },
+    "variant": "split"
+   },
+   {
+    "id": "categories-204",
+    "type": "categories",
+    "props": {
+     "title": "تسوّق حسب القسم",
+     "limit": 12
+    },
+    "variant": "tiles"
+   },
+   {
+    "id": "products-205",
+    "type": "products",
+    "props": {
+     "title": "وصل حديثاً",
+     "subtitle": "",
+     "source": "latest",
+     "limit": 10,
+     "showMore": true
+    },
+    "variant": "grid"
+   },
+   {
+    "id": "features-206",
+    "type": "features",
+    "props": {
+     "title": "",
+     "items": [
+      {
+       "icon": "shield",
+       "title": "قطع مضمونة",
+       "text": "مع كفالة"
+      },
+      {
+       "icon": "truck",
+       "title": "توصيل سريع",
+       "text": "للورش والمحافظات"
+      },
+      {
+       "icon": "chat",
+       "title": "مساعدة بالاختيار",
+       "text": "أرسل رقم الشاصي"
+      }
+     ]
+    },
+    "variant": "row"
+   },
+   {
+    "id": "steps-207",
+    "type": "steps",
+    "props": {
+     "title": "ما تعرف القطعة؟",
+     "items": [
+      {
+       "title": "أرسل نوع السيارة",
+       "text": "الموديل والسنة"
+      },
+      {
+       "title": "نحدد القطعة",
+       "text": "ونأكد التوافق"
+      },
+      {
+       "title": "توصلك",
+       "text": "وتدفع عند الاستلام"
+      }
+     ]
+    },
+    "variant": "numbered"
+   },
+   {
+    "id": "contact-208",
+    "type": "contact",
+    "props": {
+     "title": "استفسر عن قطعة",
+     "text": "أرسل صورة القطعة أو رقم الشاصي على واتساب.",
+     "buttonLabel": "راسلنا على واتساب"
+    },
+    "variant": "band"
+   }
+  ]
+ }
+]

@@ -529,80 +529,88 @@ export interface TeamMemberInput {
 
 // ---------- Studio ----------
 
-export type SectionType = "hero" | "categories" | "products" | "banner" | "features" | "testimonials" | "faq" | "text";
+export type SectionType =
+  | "hero"
+  | "slideshow"
+  | "categories"
+  | "products"
+  | "banner"
+  | "offer"
+  | "features"
+  | "testimonials"
+  | "faq"
+  | "text"
+  | "image"
+  | "gallery"
+  | "video"
+  | "stats"
+  | "logos"
+  | "steps"
+  | "contact"
+  | "spacer";
 
-export const SECTION_TYPES: readonly SectionType[] = [
-  "hero",
-  "categories",
-  "products",
-  "banner",
-  "features",
-  "testimonials",
-  "faq",
-  "text",
-];
+export interface SectionStyle {
+  bg: "none" | "card" | "soft" | "tint" | "primary" | "accent" | "dark";
+  pad: "none" | "s" | "m" | "l";
+  width: "normal" | "narrow" | "wide" | "full";
+  align: "start" | "center";
+  hideMobile: boolean;
+  hideDesktop: boolean;
+  hidden: boolean;
+}
 
 export interface Section {
   id: string;
   type: SectionType;
+  variant?: string;
+  style?: Partial<SectionStyle>;
   props: Record<string, unknown>;
 }
 
+export type FontId =
+  | "tajawal"
+  | "cairo"
+  | "ibm-plex"
+  | "almarai"
+  | "noto-kufi"
+  | "readex"
+  | "el-messiri"
+  | "amiri"
+  | "changa"
+  | "reem-kufi";
+
+export interface StudioTheme {
+  preset: string;
+  colors: { primary: string; accent: string; background: string; foreground: string; card: string | null };
+  font: FontId;
+  headingFont: FontId;
+  radius: "none" | "sm" | "md" | "lg" | "xl";
+  buttons: "pill" | "rounded" | "square";
+  buttonFill: "gradient" | "solid" | "outline";
+  cards: "shadow" | "border" | "flat";
+  density: "compact" | "normal" | "airy";
+  header: "pill" | "bar" | "centered";
+  headerSearch: boolean;
+  productRatio: "square" | "portrait" | "landscape";
+  productFit: "contain" | "cover";
+  productColumns: number;
+  mobileColumns: number;
+  headingSize: "s" | "m" | "l";
+}
+
 export interface Layout {
+  theme?: StudioTheme;
   sections: Section[];
 }
 
-export type FeatureIcon = "truck" | "shield" | "cash" | "star" | "clock" | "phone";
-
-export interface HeroProps {
-  title: string;
-  subtitle: string;
-  image: string;
-  ctaLabel: string;
-  ctaHref: string;
-  align: "start" | "center";
-}
-export interface CategoriesProps {
-  title: string;
-}
-export interface ProductsProps {
-  title: string;
-  source: "latest" | "category" | "sale";
-  categoryId?: string;
-  limit: number;
-}
-export interface BannerProps {
-  title: string;
-  text: string;
-  image: string;
-  ctaLabel: string;
-  ctaHref: string;
-}
-export interface FeaturesProps {
-  items: { icon: FeatureIcon; title: string; text: string }[];
-}
-export interface TestimonialsProps {
-  title: string;
-  items: { name: string; text: string }[];
-}
-export interface FaqProps {
-  title: string;
-  items: { q: string; a: string }[];
-}
-export interface TextProps {
-  title: string;
-  body: string;
-}
-
-export interface SectionPropsMap {
-  hero: HeroProps;
-  categories: CategoriesProps;
-  products: ProductsProps;
-  banner: BannerProps;
-  features: FeaturesProps;
-  testimonials: TestimonialsProps;
-  faq: FaqProps;
-  text: TextProps;
+export interface StudioTemplate {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  tags: string[];
+  theme: StudioTheme;
+  sections: Section[];
 }
 
 export interface StudioState {

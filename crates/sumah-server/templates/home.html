@@ -1,37 +1,100 @@
 {% extends "base.html" %}
 {% block content %}
-{% if preview %}<div class="preview-flag">معاينة المسودة — غير منشورة</div>{% endif %}
-{% for section in sections %}
-{% match section %}
-{% when SectionView::Hero with { title, subtitle, image, cta_label, cta_href, centered } %}
-<section class="wrap block"><div class="hero{% if *centered %} hero-center{% endif %}{% if image.is_none() %} hero-noimg{% endif %}">
-  <div class="hero-text">
-    <span class="eyebrow"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#cash"/></svg>الدفع عند الاستلام · توصيل لكل المحافظات</span>
-    <h1>{{ title }}</h1><p>{{ subtitle }}</p>
-    <div class="actions">{% if !cta_label.is_empty() %}<a class="btn btn-primary btn-lg" href="{{ cta_href }}">{{ cta_label }}<svg class="i" aria-hidden="true"><use href="/static/icons.svg#arrow"/></svg></a>{% endif %}<a class="btn btn-ghost btn-lg" href="/products">كل المنتجات</a></div>
+{% if preview %}<div class="preview-flag" data-preview>{% if template_preview %}معاينة القالب بمنتجات متجرك{% else %}معاينة — غير منشورة · اضغط على أي قسم لتعديله{% endif %}</div>{% endif %}
+{% for sec in sections %}
+<section class="sec sec-{{ sec.kind }} v-{{ sec.variant }} {{ sec.class }}" data-sid="{{ sec.id }}"><div class="wrap">
+{% if sec.kind == "hero" %}
+  <div class="hero">
+    {% if sec.is("cover") %}{% if let Some(img) = sec.img("image") %}<img class="hero-bg" src="{{ img }}" alt=""><span class="hero-shade" style="opacity:{{ sec.n("overlay", 45, 0, 90) }}%"></span>{% endif %}{% endif %}
+    <div class="hero-text">
+      {% if sec.defined("eyebrow") %}{% if sec.has("eyebrow") %}<span class="eyebrow">{{ sec.t("eyebrow") }}</span>{% endif %}{% else %}<span class="eyebrow"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#cash"/></svg>الدفع عند الاستلام · توصيل لكل المحافظات</span>{% endif %}
+      <h1>{{ sec.t("title") }}</h1>
+      {% if sec.has("subtitle") %}<p>{{ sec.t("subtitle") }}</p>{% endif %}
+      <div class="actions">
+        {% if sec.has("ctaLabel") %}<a class="btn btn-primary btn-lg" href="{{ sec.href("ctaHref") }}">{{ sec.t("ctaLabel") }}<svg class="i" aria-hidden="true"><use href="/static/icons.svg#arrow"/></svg></a>{% endif %}
+        {% if sec.defined("cta2Label") %}{% if sec.has("cta2Label") %}<a class="btn btn-ghost btn-lg" href="{{ sec.href("cta2Href") }}">{{ sec.t("cta2Label") }}</a>{% endif %}{% else %}<a class="btn btn-ghost btn-lg" href="/products">كل المنتجات</a>{% endif %}
+      </div>
+    </div>
+    {% if sec.is("split") %}{% if let Some(img) = sec.img("image") %}<div class="hero-img"><img src="{{ img }}" alt=""></div>{% else %}<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>{% endif %}{% endif %}
+    {% if sec.is("centered") %}{% if let Some(img) = sec.img("image") %}<div class="hero-img"><img src="{{ img }}" alt=""></div>{% endif %}{% endif %}
   </div>
-  {% if let Some(img) = image %}<div class="hero-img"><img src="{{ img }}" alt=""></div>{% else %}<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>{% endif %}
+{% else if sec.kind == "slideshow" %}
+  {% let slides = sec.items() %}
+  {% if !slides.is_empty() %}<div class="slides" data-slides{% if sec.flag("autoplay") %} data-autoplay{% endif %}>
+    <div class="slides-track" data-slides-track>{% for it in slides.iter() %}
+      <div class="slide{% if it.img("image").is_none() %} slide-noimg tone-s{{ loop.index0 % 4 }}{% endif %}">
+        {% if let Some(img) = it.img("image") %}<img src="{{ img }}" alt=""{% if !loop.first %} loading="lazy"{% endif %}>{% endif %}
+        <div class="slide-text">{% if it.has("title") %}<h2>{{ it.t("title") }}</h2>{% endif %}{% if it.has("text") %}<p>{{ it.t("text") }}</p>{% endif %}{% if it.has("ctaLabel") %}<a class="btn btn-light" href="{{ it.href("ctaHref") }}">{{ it.t("ctaLabel") }}</a>{% endif %}</div>
+      </div>{% endfor %}
+    </div>
+    {% if slides.len() > 1 %}<div class="slides-dots" data-slides-dots>{% for it in slides.iter() %}<button type="button" aria-label="شريحة {{ loop.index }}"></button>{% endfor %}</div>{% endif %}
+  </div>{% endif %}
+{% else if sec.kind == "categories" %}
+  {% if !sec.cats.is_empty() %}
+  {% if sec.has("title") %}<div class="block-head"><h2 class="block-title">{{ sec.t("title") }}</h2><a class="pill" href="/products">عرض الكل</a></div>{% endif %}
+  <div class="cats">{% for cat in sec.cats %}<a class="cat" href="{{ cat.href }}"><span class="cat-img">{% if let Some(img) = cat.image %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}</span><span class="cat-name">{{ cat.name }}</span><svg class="i cat-go" aria-hidden="true"><use href="/static/icons.svg#arrow"/></svg></a>{% endfor %}</div>
+  {% endif %}
+{% else if sec.kind == "products" %}
+  {% if !sec.cards.is_empty() %}
+  <div class="block-head"><div>{% if sec.has("title") %}<h2 class="block-title">{{ sec.t("title") }}</h2>{% endif %}{% if sec.has("subtitle") %}<p class="block-sub">{{ sec.t("subtitle") }}</p>{% endif %}</div>{% if !sec.defined("showMore") || sec.flag("showMore") %}<a class="pill" href="{{ sec.more_href }}">عرض الكل</a>{% endif %}</div>
+  <div class="grid{% if sec.is("carousel") %} rail{% endif %}">{% for c in sec.cards %}{% include "_card.html" %}{% endfor %}</div>
+  {% endif %}
+{% else if sec.kind == "banner" %}
+  <div class="banner">
+    {% if let Some(img) = sec.img("image") %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}
+    <div class="banner-text">{% if sec.has("eyebrow") %}<span class="eyebrow eyebrow-light">{{ sec.t("eyebrow") }}</span>{% endif %}<h2>{{ sec.t("title") }}</h2>{% if sec.has("text") %}<p>{{ sec.t("text") }}</p>{% endif %}{% if sec.has("ctaLabel") %}<a class="btn btn-light" href="{{ sec.href("ctaHref") }}">{{ sec.t("ctaLabel") }}</a>{% endif %}</div>
+  </div>
+{% else if sec.kind == "offer" %}
+  <div class="offer" {% if !sec.ends_at.is_empty() %}data-countdown="{{ sec.ends_at }}"{% endif %}>
+    <div class="offer-text">{% if sec.has("eyebrow") %}<span class="eyebrow eyebrow-light">{{ sec.t("eyebrow") }}</span>{% endif %}<h2>{{ sec.t("title") }}</h2>{% if sec.has("text") %}<p>{{ sec.t("text") }}</p>{% endif %}</div>
+    {% if !sec.ends_at.is_empty() %}<div class="countdown" aria-label="الوقت المتبقي على العرض"><span><b data-cd="d">00</b>يوم</span><span><b data-cd="h">00</b>ساعة</span><span><b data-cd="m">00</b>دقيقة</span><span><b data-cd="s">00</b>ثانية</span></div>{% endif %}
+    {% if sec.has("ctaLabel") %}<a class="btn btn-light btn-lg" href="{{ sec.href("ctaHref") }}">{{ sec.t("ctaLabel") }}</a>{% endif %}
+  </div>
+{% else if sec.kind == "features" %}
+  {% if sec.has("title") %}<h2 class="block-title block-head">{{ sec.t("title") }}</h2>{% endif %}
+  <div class="features">{% for it in sec.items() %}
+    <div class="feature"><span class="feature-icon tone-{{ loop.index0 % 4 }}"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#{{ it.icon() }}"/></svg></span><div><strong>{{ it.t("title") }}</strong>{% if it.has("text") %}<p>{{ it.t("text") }}</p>{% endif %}</div></div>{% endfor %}
+  </div>
+{% else if sec.kind == "testimonials" %}
+  {% if sec.has("title") %}<h2 class="block-title block-head">{{ sec.t("title") }}</h2>{% endif %}
+  <div class="quotes">{% for it in sec.items() %}<figure class="quote">{% if it.stars() > 0 %}<div class="stars" aria-label="{{ it.stars() }} من 5">{% for _ in 0..it.stars() %}<svg class="i" aria-hidden="true"><use href="/static/icons.svg#star"/></svg>{% endfor %}</div>{% endif %}<blockquote>{{ it.t("text") }}</blockquote><figcaption><span class="avatar">{{ it.t("name").chars().next().unwrap_or(' ') }}</span><span>{{ it.t("name") }}{% if it.has("city") %}<small>{{ it.t("city") }}</small>{% endif %}</span></figcaption></figure>{% endfor %}</div>
+{% else if sec.kind == "faq" %}
+  {% if sec.has("title") %}<h2 class="block-title block-head">{{ sec.t("title") }}</h2>{% endif %}
+  <div class="faq-list">{% for it in sec.items() %}<details class="faq"><summary>{{ it.t("q") }}<svg class="i" aria-hidden="true"><use href="/static/icons.svg#plus"/></svg></summary><p>{{ it.t("a") }}</p></details>{% endfor %}</div>
+{% else if sec.kind == "text" %}
+  <div class="textblock prose">{% if sec.has("eyebrow") %}<span class="eyebrow">{{ sec.t("eyebrow") }}</span>{% endif %}{% if sec.has("title") %}<h2 class="block-title">{{ sec.t("title") }}</h2>{% endif %}<p>{{ sec.t("body") }}</p>{% if sec.has("ctaLabel") %}<a class="btn btn-primary" href="{{ sec.href("ctaHref") }}">{{ sec.t("ctaLabel") }}</a>{% endif %}</div>
+{% else if sec.kind == "image" %}
+  {% if let Some(img) = sec.img("image") %}<figure class="imageblock">{% if sec.has("href") %}<a href="{{ sec.href("href") }}"><img src="{{ img }}" alt="{{ sec.t("alt") }}" loading="lazy"></a>{% else %}<img src="{{ img }}" alt="{{ sec.t("alt") }}" loading="lazy">{% endif %}{% if sec.has("caption") %}<figcaption>{{ sec.t("caption") }}</figcaption>{% endif %}</figure>{% else %}<div class="ph-block">أضف صورة لهذا القسم</div>{% endif %}
+{% else if sec.kind == "gallery" %}
+  {% if sec.has("title") %}<h2 class="block-title block-head">{{ sec.t("title") }}</h2>{% endif %}
+  <div class="gallery-grid cols-{{ sec.n("columns", 3, 2, 4) }}">{% for it in sec.items() %}{% if let Some(img) = it.img("image") %}<figure>{% if it.has("href") %}<a href="{{ it.href("href") }}"><img src="{{ img }}" alt="" loading="lazy"></a>{% else %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}{% if it.has("caption") %}<figcaption>{{ it.t("caption") }}</figcaption>{% endif %}</figure>{% endif %}{% endfor %}</div>
+{% else if sec.kind == "video" %}
+  <div class="videoblock">
+    <div class="videoblock-text">{% if sec.has("title") %}<h2 class="block-title">{{ sec.t("title") }}</h2>{% endif %}{% if sec.has("text") %}<p>{{ sec.t("text") }}</p>{% endif %}</div>
+    {% if let Some(vid) = sec.video_id %}<div class="video" data-video="{{ vid }}"><img src="https://i.ytimg.com/vi/{{ vid }}/hqdefault.jpg" alt="" loading="lazy"><button type="button" class="video-play" aria-label="تشغيل الفيديو"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#play"/></svg></button></div>{% else %}<div class="ph-block">ضع رابط فيديو من يوتيوب</div>{% endif %}
+  </div>
+{% else if sec.kind == "stats" %}
+  {% if sec.has("title") %}<h2 class="block-title block-head">{{ sec.t("title") }}</h2>{% endif %}
+  <div class="stats">{% for it in sec.items() %}<div class="stat"><strong>{{ it.t("value") }}</strong><span>{{ it.t("label") }}</span></div>{% endfor %}</div>
+{% else if sec.kind == "logos" %}
+  {% if sec.has("title") %}<h2 class="block-title block-head">{{ sec.t("title") }}</h2>{% endif %}
+  <div class="logos">{% for it in sec.items() %}{% if let Some(img) = it.img("image") %}{% if it.has("href") %}<a class="logo" href="{{ it.href("href") }}"><img src="{{ img }}" alt="{{ it.t("name") }}" loading="lazy"></a>{% else %}<span class="logo"><img src="{{ img }}" alt="{{ it.t("name") }}" loading="lazy"></span>{% endif %}{% else %}{% if it.has("name") %}<span class="logo logo-text">{{ it.t("name") }}</span>{% endif %}{% endif %}{% endfor %}</div>
+{% else if sec.kind == "steps" %}
+  {% if sec.has("title") %}<h2 class="block-title block-head">{{ sec.t("title") }}</h2>{% endif %}
+  <ol class="steps">{% for it in sec.items() %}<li class="step"><span class="step-n">{{ loop.index }}</span><div><strong>{{ it.t("title") }}</strong>{% if it.has("text") %}<p>{{ it.t("text") }}</p>{% endif %}</div></li>{% endfor %}</ol>
+{% else if sec.kind == "contact" %}
+  <div class="contact">
+    <div><h2 class="block-title">{{ sec.t("title") }}</h2>{% if sec.has("text") %}<p>{{ sec.t("text") }}</p>{% endif %}</div>
+    <div class="actions">
+      {% if let Some(wa) = shell.whatsapp %}<a class="btn btn-primary btn-lg" href="{{ wa }}" rel="noopener"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg>{% if sec.has("buttonLabel") %}{{ sec.t("buttonLabel") }}{% else %}راسلنا على واتساب{% endif %}</a>{% endif %}
+      {% if !shell.phone.is_empty() %}<a class="btn btn-ghost btn-lg" href="tel:{{ shell.phone }}" dir="ltr"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#phone"/></svg>{{ shell.phone }}</a>{% endif %}
+      {% if shell.whatsapp.is_none() && shell.phone.is_empty() %}<span class="muted small">أضف رقم الهاتف أو واتساب من الإعدادات ليظهر هنا.</span>{% endif %}
+    </div>
+  </div>
+{% else if sec.kind == "spacer" %}
+  <div class="spacer spacer-{{ sec.n("size", 2, 1, 3) }}">{% if sec.is("line") %}<hr>{% endif %}</div>
+{% endif %}
 </div></section>
-{% when SectionView::Categories with { title, items } %}
-{% if !items.is_empty() %}<section class="wrap block"><div class="block-head"><h2 class="block-title">{{ title }}</h2><a class="pill" href="/products">عرض الكل</a></div>
-  <div class="cats">{% for cat in items %}<a class="cat" href="{{ cat.href }}"><span class="cat-img">{% if let Some(img) = cat.image %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}</span><span class="cat-name">{{ cat.name }}</span><svg class="i cat-go" aria-hidden="true"><use href="/static/icons.svg#arrow"/></svg></a>{% endfor %}</div>
-</section>{% endif %}
-{% when SectionView::Products with { title, items, more_href } %}
-{% if !items.is_empty() %}<section class="wrap block"><div class="block-head"><h2 class="block-title">{{ title }}</h2><a class="pill" href="{{ more_href }}">عرض الكل</a></div>
-  <div class="grid">{% for c in items %}{% include "_card.html" %}{% endfor %}</div></section>{% endif %}
-{% when SectionView::Banner with { title, text, image, cta_label, cta_href } %}
-<section class="wrap block"><div class="banner">{% if let Some(img) = image %}<img src="{{ img }}" alt="" loading="lazy">{% endif %}
-  <div class="banner-text"><h2>{{ title }}</h2><p>{{ text }}</p>{% if !cta_label.is_empty() %}<a class="btn btn-light" href="{{ cta_href }}">{{ cta_label }}</a>{% endif %}</div></div></section>
-{% when SectionView::Features with { items } %}
-<section class="wrap block"><div class="features">{% for (icon, ftitle, ftext) in items %}
-  <div class="feature"><span class="feature-icon tone-{{ loop.index0 % 4 }}"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#{{ icon }}"/></svg></span><div><strong>{{ ftitle }}</strong><p>{{ ftext }}</p></div></div>{% endfor %}</div></section>
-{% when SectionView::Testimonials with { title, items } %}
-<section class="wrap block"><h2 class="block-title">{{ title }}</h2><div class="quotes">{% for (name, quote) in items %}<figure class="quote"><blockquote>{{ quote }}</blockquote><figcaption><span class="avatar">{{ name.chars().next().unwrap_or(' ') }}</span>{{ name }}</figcaption></figure>{% endfor %}</div></section>
-{% when SectionView::Faq with { title, items } %}
-<section class="wrap block narrow"><h2 class="block-title">{{ title }}</h2><div class="faq-list">{% for (question, answer) in items %}<details class="faq"><summary>{{ question }}<svg class="i" aria-hidden="true"><use href="/static/icons.svg#plus"/></svg></summary><p>{{ answer }}</p></details>{% endfor %}</div></section>
-{% when SectionView::Text with { title, body } %}
-<section class="wrap block narrow"><div class="panel prose"><h2 class="block-title">{{ title }}</h2><p>{{ body }}</p></div></section>
-{% endmatch %}
 {% endfor %}
-{% if sections.is_empty() %}<section class="wrap block"><div class="empty">المتجر قيد التجهيز.</div></section>{% endif %}
+{% if sections.is_empty() %}<section class="sec"><div class="wrap"><div class="empty">المتجر قيد التجهيز.</div></div></section>{% endif %}
 {% endblock %}

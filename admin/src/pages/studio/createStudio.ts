@@ -1,17 +1,21 @@
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, onCleanup } from "solid-js";
 import { createStore, produce, reconcile, unwrap } from "solid-js/store";
 import { api } from "~/api/client";
-import type { Layout, StudioState } from "~/api/types";
+import type { Layout, StudioState, StudioTemplate, StudioTheme } from "~/api/types";
 import { debounce } from "~/lib/debounce";
 import { createLoader, toApiError } from "~/lib/query";
 import { notify } from "~/components/ui/Toast";
-import { t } from "~/i18n";
+import { st } from "./strings";
 
 export type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 
+const HISTORY_LIMIT = 60;
+/** Edits to the same field within this window become one undo step (typing). */
+const COALESCE_MS = 900;
+
 /**
- * Studio draft state: local layout store, debounced (1.2s) version-aware autosave,
- * 409 → reload latest, publish and restore.
+ * Studio draft state: local layout (theme + sections), undo/redo history, debounced
+ * version-aware autosave (409 → reload latest), publish, restore and templates.
  */
 export function createStudio() {
   const query = createLoader(() => api.studio.get());
@@ -21,9 +25,14 @@ export function createStudio() {
   const [saveState, setSaveState] = createSignal<SaveState>("idle");
   const [previewNonce, setPreviewNonce] = createSignal(0);
   const [busy, setBusy] = createSignal(false);
+  const [past, setPast] = createSignal<Layout[]>([]);
+  const [future, setFuture] = createSignal<Layout[]>([]);
+  let lastKey = "";
+  let lastAt = 0;
   let inFlight = false;
   let queued = false;
 
+  const snapshot = (): Layout => structuredClone(unwrap(layout));
   const bumpPreview = () => setPreviewNonce((n) => n + 1);
   const applyMeta = (s: StudioState) => {
     setVersion(s.version);
@@ -44,6 +53,8 @@ export function createStudio() {
   const reloadLatest = async () => {
     try {
       applyAll(await api.studio.get());
+      setPast([]);
+      setFuture([]);
     } catch (e) {
       notify.error(toApiError(e).message);
     }
@@ -57,8 +68,8 @@ export function createStudio() {
     inFlight = true;
     setSaveState("saving");
     try {
-      // Only version/meta are taken from the response so edits made meanwhile are kept.
-      applyMeta(await api.studio.saveDraft(structuredClone(unwrap(layout)), version()));
+      // Only version/meta come from the response so edits made meanwhile are kept.
+      applyMeta(await api.studio.saveDraft(snapshot(), version()));
       setSaveState(queued ? "dirty" : "saved");
       bumpPreview();
       return true;
@@ -67,7 +78,7 @@ export function createStudio() {
       setSaveState("error");
       queued = false;
       if (err.status === 409) {
-        notify.error(t("studio.conflict"));
+        notify.error(st("conflict"));
         await reloadLatest();
       } else notify.error(err.message);
       return false;
@@ -79,14 +90,53 @@ export function createStudio() {
       }
     }
   };
-  const scheduleSave = debounce(() => void save(), 1200);
+  const scheduleSave = debounce(() => void save(), 700);
 
-  /** Mutates the draft and schedules an autosave. */
-  const edit = (fn: (draft: Layout) => void) => {
-    setLayout(produce(fn));
+  const changed = () => {
     setSaveState("dirty");
     scheduleSave();
   };
+
+  /**
+   * Mutates the draft and schedules an autosave. `key` groups rapid edits of the same
+   * field (typing) into a single undo step.
+   */
+  const edit = (fn: (draft: Layout) => void, key = "") => {
+    const now = Date.now();
+    if (!key || key !== lastKey || now - lastAt > COALESCE_MS) {
+      setPast((p) => [...p.slice(-(HISTORY_LIMIT - 1)), snapshot()]);
+    }
+    lastKey = key;
+    lastAt = now;
+    setFuture([]);
+    setLayout(produce(fn));
+    changed();
+  };
+
+  const jump = (from: () => Layout[], setFrom: (v: Layout[]) => void, setTo: (fn: (v: Layout[]) => Layout[]) => void) => {
+    const stack = from();
+    const target = stack[stack.length - 1];
+    if (!target) return;
+    setTo((v) => [...v, snapshot()]);
+    setFrom(stack.slice(0, -1));
+    setLayout(reconcile(structuredClone(target)));
+    lastKey = "";
+    changed();
+  };
+  const undo = () => jump(past, setPast, setFuture);
+  const redo = () => jump(future, setFuture, setPast);
+
+  const onKey = (e: KeyboardEvent) => {
+    if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
+    const target = e.target as HTMLElement | null;
+    // Inside text fields the browser's own undo is more natural.
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+    e.preventDefault();
+    if (e.shiftKey) redo();
+    else undo();
+  };
+  window.addEventListener("keydown", onKey);
+  onCleanup(() => window.removeEventListener("keydown", onKey));
 
   const flush = async () => {
     if (saveState() !== "dirty" && saveState() !== "error") return true;
@@ -107,19 +157,42 @@ export function createStudio() {
     }
   };
 
+  const setTheme = (patch: Partial<StudioTheme>, key = "") =>
+    edit((d) => {
+      if (d.theme) Object.assign(d.theme, patch, { preset: patch.preset ?? d.theme.preset });
+    }, key);
+
+  const applyTemplate = (template: StudioTemplate) => {
+    edit((d) => {
+      d.theme = { ...structuredClone(template.theme), preset: template.id };
+      // Fresh ids so a template can be applied twice without clashing.
+      d.sections = template.sections.map((s) => ({ ...structuredClone(s), id: crypto.randomUUID() }));
+    });
+    notify.success(st("templateApplied", { name: template.name }));
+  };
+
   return {
     query,
     layout,
     edit,
+    setTheme,
+    applyTemplate,
+    undo,
+    redo,
+    canUndo: () => past().length > 0,
+    canRedo: () => future().length > 0,
     saveState,
     previewNonce,
     meta,
     busy,
-    publish: () => run(() => api.studio.publish(), t("studio.published")),
+    publish: () => run(() => api.studio.publish(), st("published")),
     restore: (v: number) => {
       scheduleSave.cancel();
       setSaveState("idle");
-      return run(() => api.studio.restore(v), t("studio.restored"));
+      return run(() => api.studio.restore(v), st("restored")).then(() => {
+        setPast([]);
+        setFuture([]);
+      });
     },
   };
 }

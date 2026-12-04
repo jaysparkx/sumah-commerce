@@ -299,3 +299,109 @@ async fn admin_changes_are_recorded_in_the_activity_log() {
     assert_eq!(actions, ["inventory.adjust", "product.create"], "newest first");
     assert_eq!(log["items"][0]["data"]["delta"], 3);
 }
+
+impl Harness {
+    /// Raw HTML page (storefront) as text.
+    async fn page(&self, host: &str, path: &str, cookie: Option<&str>) -> (StatusCode, String) {
+        let mut request = Request::get(path).header(header::HOST, host);
+        if let Some(cookie) = cookie {
+            request = request.header(header::COOKIE, cookie);
+        }
+        let response = self.app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+        let status = response.status();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (status, String::from_utf8_lossy(&bytes).into_owned())
+    }
+}
+
+#[tokio::test]
+async fn studio_design_drafts_publish_and_templates() {
+    let Some(h) = harness().await else {
+        return eprintln!("TEST_DATABASE_URL not set; skipped");
+    };
+    let store = h.store(5).await;
+    let cookie = Some(store.cookie.as_str());
+
+    // The catalog is personalised and large enough to choose from.
+    let (status, catalog, _) = h.call("GET", &store.host, "/api/v1/admin/studio/templates", cookie, None).await;
+    assert_eq!(status, StatusCode::OK);
+    let templates = catalog["templates"].as_array().unwrap();
+    assert!(templates.len() >= 30);
+    assert!(
+        templates.iter().any(|t| t["sections"].to_string().contains("متجر اختبار")),
+        "{{store}} is filled in"
+    );
+
+    // Studio state always carries a complete theme.
+    let (_, studio, _) = h.call("GET", &store.host, "/api/v1/admin/studio", cookie, None).await;
+    assert!(studio["draft"]["theme"]["colors"]["primary"].is_string());
+    let version = studio["version"].as_i64().unwrap();
+
+    // Draft with a dark theme, an unknown style value and a hidden section.
+    let draft = json!({
+        "theme": { "colors": { "primary": "#C9A44C", "accent": "#8C6D2C", "background": "#121212", "foreground": "#F5F1E8" },
+                   "font": "amiri", "buttons": "square", "productColumns": 3, "header": "evil" },
+        "sections": [
+            { "id": "a", "type": "hero", "variant": "cover", "style": { "bg": "url(x)" }, "props": { "title": "عنوان القالب" } },
+            { "id": "b", "type": "stats", "props": { "items": [{ "value": "+٥٠٠", "label": "زبون" }] } },
+            { "id": "c", "type": "text", "style": { "hidden": true }, "props": { "title": "مخفي عن الزوار" } }
+        ]
+    });
+    let (status, saved, _) = h
+        .call(
+            "PUT",
+            &store.host,
+            "/api/v1/admin/studio/draft",
+            cookie,
+            Some(json!({ "layout": draft, "version": version })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!(saved["draft"]["theme"]["header"], "pill", "unknown values fall back to defaults");
+    assert_eq!(saved["draft"]["sections"][0]["style"]["bg"], "none");
+    let (status, bad, _) = h
+        .call(
+            "PUT",
+            &store.host,
+            "/api/v1/admin/studio/draft",
+            cookie,
+            Some(json!({ "layout": { "sections": [{ "id": "x", "type": "script", "props": {} }] }, "version": saved["version"] })),
+        )
+        .await;
+    assert!(status.is_client_error() && bad["error"]["field"] == "layout", "{bad}");
+
+    // Draft preview shows the hidden section (dimmed); visitors still see the old page.
+    let (_, preview) = h.page(&store.host, "/?preview=draft", cookie).await;
+    assert!(preview.contains("عنوان القالب") && preview.contains("مخفي عن الزوار") && preview.contains("is-dark"));
+    let (_, public) = h.page(&store.host, "/", None).await;
+    assert!(!public.contains("عنوان القالب"));
+    let (_, anonymous_preview) = h.page(&store.host, "/?preview=template:volt", None).await;
+    assert!(
+        !anonymous_preview.contains("أحدث التقنيات"),
+        "template preview is for managers only"
+    );
+
+    // Publishing makes the design live on every storefront page.
+    let (status, _, _) = h.call("POST", &store.host, "/api/v1/admin/studio/publish", cookie, None).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, home) = h.page(&store.host, "/", None).await;
+    assert!(home.contains("عنوان القالب") && home.contains("+٥٠٠"));
+    assert!(!home.contains("مخفي عن الزوار"), "hidden sections are not rendered for visitors");
+    assert!(home.contains("is-dark") && home.contains("Amiri") && home.contains("cols-3"));
+    let (_, products) = h.page(&store.host, "/products", None).await;
+    assert!(
+        products.contains("--primary:#C9A44C"),
+        "published design applies beyond the home page"
+    );
+
+    // Saving settings afterwards keeps the published design.
+    let (_, settings, _) = h.call("GET", &store.host, "/api/v1/admin/settings", cookie, None).await;
+    let (status, _, _) = h.call("PUT", &store.host, "/api/v1/admin/settings", cookie, Some(settings)).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, products) = h.page(&store.host, "/products", None).await;
+    assert!(products.contains("--primary:#C9A44C"));
+
+    // A template preview renders with the manager's session.
+    let (_, tpl) = h.page(&store.host, "/?preview=template:volt", cookie).await;
+    assert!(tpl.contains("أحدث التقنيات في متجر اختبار"));
+}

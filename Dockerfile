@@ -5,6 +5,8 @@ COPY admin/package.json admin/package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY admin/ ./
 RUN npm run build
+COPY scripts/fonts.sh /app/scripts/fonts.sh
+RUN FONTS_SRC=/app/admin/node_modules/@fontsource FONTS_DST=/app/fonts sh /app/scripts/fonts.sh
 
 # --- server ---
 FROM rust:1.97-slim AS server
@@ -22,10 +24,8 @@ WORKDIR /srv/sumah
 COPY --from=server /app/target/release/sumah /usr/local/bin/sumah
 COPY crates/sumah-server/static crates/sumah-server/static
 COPY --from=admin /app/admin/dist admin/dist
-COPY --from=admin /app/admin/node_modules/@fontsource/tajawal/files /tmp/fonts
-RUN mkdir -p crates/sumah-server/static/fonts data/media \
- && cp /tmp/fonts/tajawal-*-normal.woff2 crates/sumah-server/static/fonts/ && rm -rf /tmp/fonts \
- && chown -R sumah data
+COPY --from=admin /app/fonts crates/sumah-server/static/fonts
+RUN mkdir -p data/media && chown -R sumah data
 USER sumah
 ENV SUMAH_LISTEN=0.0.0.0:8080 SUMAH_ROOT=/srv/sumah SUMAH_MEDIA_DIR=/srv/sumah/data/media
 EXPOSE 8080

@@ -58,23 +58,48 @@ interface ProductSummary { id: string; title: string; slug: string; status: Prod
   categoryName: string | null; image: string | null; priceMin: number; priceMax: number; variantCount: number;
   totalStock: number; currency: Currency }
 interface Category { id: string; name: string; slug: string; position: number; hidden: boolean; image: string | null; productCount: number }
-interface Section { id: string; type: SectionType; props: Record<string, unknown> }
-type SectionType = "hero" | "categories" | "products" | "banner" | "features" | "testimonials" | "faq" | "text"
-interface Layout { sections: Section[] }
+interface Section { id: string; type: SectionType; variant?: string; style?: Partial<SectionStyle>; props: Record<string, unknown> }
+type SectionType = "hero" | "slideshow" | "categories" | "products" | "banner" | "offer" | "features" | "testimonials"
+  | "faq" | "text" | "image" | "gallery" | "video" | "stats" | "logos" | "steps" | "contact" | "spacer"
+interface SectionStyle { bg: "none" | "card" | "soft" | "tint" | "primary" | "accent" | "dark"; pad: "none" | "s" | "m" | "l";
+  width: "normal" | "narrow" | "wide" | "full"; align: "start" | "center"; hideMobile: boolean; hideDesktop: boolean; hidden: boolean }
+interface Layout { theme: StudioTheme; sections: Section[] }
+interface StudioTheme { preset: string
+  colors: { primary: string; accent: string; background: string; foreground: string; card: string | null }  // #RRGGBB
+  font: FontId; headingFont: FontId; radius: "none" | "sm" | "md" | "lg" | "xl"; buttons: "pill" | "rounded" | "square"
+  buttonFill: "gradient" | "solid" | "outline"; cards: "shadow" | "border" | "flat"; density: "compact" | "normal" | "airy"
+  header: "pill" | "bar" | "centered"; headerSearch: boolean; productRatio: "square" | "portrait" | "landscape"
+  productFit: "contain" | "cover"; productColumns: 2 | 3 | 4 | 5; mobileColumns: 1 | 2; headingSize: "s" | "m" | "l" }
+type FontId = "tajawal" | "cairo" | "ibm-plex" | "almarai" | "noto-kufi" | "readex" | "el-messiri" | "amiri" | "changa" | "reem-kufi"
 ```
 
-The section `props` schemas are the source of truth for both Studio and the storefront renderer:
+The server whitelists every theme and style value (unknown values fall back to the default) and only ever emits CSS
+variables and class names it generated itself. Background colors in dark themes (luminance < 0.2) switch the storefront
+surfaces to dark automatically. Section props (all optional, plain text unless noted; links must start with `/` or `https://`):
 
-| type | props |
-|---|---|
-| hero | `title, subtitle, image (url or ""), ctaLabel, ctaHref, align: "start" \| "center"` |
-| categories | `title` |
-| products | `title, source: "latest" \| "category" \| "sale", categoryId?: string, limit: number (1–24)` |
-| banner | `title, text, image, ctaLabel, ctaHref` |
-| features | `items: { icon: "truck" \| "shield" \| "cash" \| "star" \| "clock" \| "phone", title, text }[]` |
-| testimonials | `title, items: { name, text }[]` |
-| faq | `title, items: { q, a }[]` |
-| text | `title, body` |
+| type | variants (first = default) | props |
+|---|---|---|
+| hero | split, centered, cover, minimal | `eyebrow, title, subtitle, image, ctaLabel, ctaHref, cta2Label, cta2Href, overlay (0–90, cover only)` |
+| slideshow | full, card | `autoplay: boolean, items: { title, text, image, ctaLabel, ctaHref }[]` (max 6) |
+| categories | tiles, circles, chips, cards | `title, limit (1–24)` |
+| products | grid, carousel | `title, subtitle, source: "latest" \| "best" \| "sale" \| "category", categoryId?, limit (1–24), showMore: boolean` |
+| banner | overlay, split, gradient | `eyebrow, title, text, image, ctaLabel, ctaHref` |
+| offer | dark, accent, light | `eyebrow, title, text, endsAt ("YYYY-MM-DDTHH:MM", empty = no countdown), ctaLabel, ctaHref` |
+| features | cards, row, centered | `title, items: { icon, title, text }[]` (max 8) |
+| testimonials | cards, centered | `title, items: { name, city, text, rating (1–5) }[]` |
+| faq | list, columns | `title, items: { q, a }[]` |
+| text | plain, panel | `eyebrow, title, body, ctaLabel, ctaHref` |
+| image | rounded, plain | `image, alt, caption, href` |
+| gallery | grid, mosaic | `title, columns (2–4), items: { image, caption, href }[]` |
+| video | wide, split | `title, text, url` (YouTube; loads only when the visitor presses play) |
+| stats | plain, cards | `title, items: { value, label }[]` |
+| logos | row, grid | `title, items: { name, image, href }[]` |
+| steps | numbered, timeline | `title, items: { title, text }[]` |
+| contact | card, band | `title, text, buttonLabel` (WhatsApp/phone come from settings) |
+| spacer | space, line | `size (1–3)` |
+
+Feature icons: `truck cash shield star clock phone chat pin tag gift heart leaf sparkle return award users percent check box home lock calendar store flag`.
+Layouts saved before variants existed keep working (hero `align: "center"` means the centered variant).
 
 ## Auth
 
@@ -222,7 +247,14 @@ interface StoreSettings { name; tagline; description; phone; whatsapp; email; ad
 - `POST /admin/studio/publish` returns the same shape.
 - `POST /admin/studio/restore`
   - Body: `{ version }`. Copies that published version into the draft.
-- Preview: the storefront `/?preview=draft` renders the draft for a logged-in manager or owner, so it can be embedded in an iframe.
+- `GET /admin/studio/templates` returns `{ templates: { id, name, category, description, tags, theme, sections }[] }`
+  (35 built-in store designs, `{store}` already replaced with the store name). Applying one is a normal draft save.
+- Publishing also copies the draft theme into `settings.design`, so every storefront page uses it. `PUT /admin/settings`
+  keeps `settings.design` untouched.
+- Preview (logged-in manager or owner of that store only, embeddable in an iframe):
+  - `/?preview=draft` renders the draft (hidden sections are shown dimmed).
+  - `/?preview=template:<id>` renders a built-in template with the store's own products.
+- The template catalog lives in `crates/sumah-server/store-templates.json`, generated by `scripts/gen-templates.py`.
 
 ### Media
 - `POST /admin/media` takes multipart field `file` (image/png, jpeg, webp, at most 5 MB). Returns `{ id, url }`.

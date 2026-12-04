@@ -299,5 +299,95 @@
     }),
   );
   $$("[data-autosubmit]").forEach((el) => el.addEventListener("change", () => el.form.submit()));
+
+  // ---------- home sections: slideshow, countdown, video ----------
+  $$("[data-slides]").forEach((box) => {
+    const track = $("[data-slides-track]", box);
+    const dots = $$("[data-slides-dots] button", box);
+    const count = track.children.length;
+    const index = () => Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
+    const go = (i) => {
+      const dir = getComputedStyle(track).direction === "rtl" ? -1 : 1;
+      track.scrollTo({ left: dir * ((i + count) % count) * track.clientWidth });
+    };
+    const mark = () => dots.forEach((d, i) => d.classList.toggle("on", i === index()));
+    track.addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
+    dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
+    mark();
+    if (box.hasAttribute("data-autoplay") && count > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let paused = false;
+      box.addEventListener("pointerenter", () => (paused = true));
+      box.addEventListener("pointerleave", () => (paused = false));
+      setInterval(() => !paused && !document.hidden && go(index() + 1), 5000);
+    }
+  });
+
+  $$("[data-countdown]").forEach((box) => {
+    const end = new Date(box.dataset.countdown).getTime();
+    if (Number.isNaN(end)) return;
+    const put = (k, v) => {
+      const el = $(`[data-cd="${k}"]`, box);
+      if (el) el.textContent = String(v).padStart(2, "0");
+    };
+    const tick = () => {
+      let left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      if (left === 0) box.classList.add("ended");
+      put("d", Math.floor(left / 86400));
+      left %= 86400;
+      put("h", Math.floor(left / 3600));
+      left %= 3600;
+      put("m", Math.floor(left / 60));
+      put("s", left % 60);
+    };
+    tick();
+    setInterval(tick, 1000);
+  });
+
+  // YouTube loads only when the visitor presses play (privacy + speed).
+  $$("[data-video]").forEach((box) =>
+    $(".video-play", box)?.addEventListener("click", () => {
+      const id = box.dataset.video;
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+      const frame = document.createElement("iframe");
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      frame.allow = "autoplay; encrypted-media; picture-in-picture";
+      frame.allowFullscreen = true;
+      frame.title = "فيديو";
+      box.replaceChildren(frame);
+    }),
+  );
+
+  // ---------- Studio preview (inside the dashboard iframe) ----------
+  if ($("[data-preview]") && window.parent !== window) {
+    document.documentElement.classList.add("studio");
+    document.body.classList.add("studio");
+    const SCROLL = "sumah-studio-scroll:" + new URLSearchParams(location.search).get("preview");
+    const saved = Number(sessionStorage.getItem(SCROLL));
+    if (saved) window.scrollTo(0, saved);
+    addEventListener("scroll", () => sessionStorage.setItem(SCROLL, String(window.scrollY)), { passive: true });
+    const send = (msg) => window.parent.postMessage({ source: "sumah-preview", ...msg }, location.origin);
+    const mark = (id) => $$("[data-sid]").forEach((el) => el.classList.toggle("studio-on", el.dataset.sid === id));
+    document.addEventListener(
+      "click",
+      (e) => {
+        const sec = e.target.closest("[data-sid]");
+        if (e.target.closest("a, button, summary")) e.preventDefault();
+        if (!sec) return;
+        e.preventDefault();
+        mark(sec.dataset.sid);
+        send({ type: "select", id: sec.dataset.sid });
+      },
+      true,
+    );
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !e.data || e.data.source !== "sumah-studio") return;
+      if (e.data.type === "focus") {
+        mark(e.data.id);
+        const el = $(`[data-sid="${CSS.escape(e.data.id || "")}"]`);
+        if (el && e.data.scroll) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+    send({ type: "ready" });
+  }
   renderCount();
 })();

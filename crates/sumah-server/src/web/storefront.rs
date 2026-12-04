@@ -51,46 +51,117 @@ pub struct CategoryLink {
     pub image: Option<String>,
 }
 
-pub enum SectionView {
-    Hero {
-        title: String,
-        subtitle: String,
-        image: Option<String>,
-        cta_label: String,
-        cta_href: String,
-        centered: bool,
-    },
-    Categories {
-        title: String,
-        items: Vec<CategoryLink>,
-    },
-    Products {
-        title: String,
-        items: Vec<Card>,
-        more_href: String,
-    },
-    Banner {
-        title: String,
-        text: String,
-        image: Option<String>,
-        cta_label: String,
-        cta_href: String,
-    },
-    Features {
-        items: Vec<(String, String, String)>,
-    },
-    Testimonials {
-        title: String,
-        items: Vec<(String, String)>,
-    },
-    Faq {
-        title: String,
-        items: Vec<(String, String)>,
-    },
-    Text {
-        title: String,
-        body: String,
-    },
+/// One home-page section, ready to render. Props stay as data; the template reads them
+/// through the escaping/whitelisting accessors below.
+pub struct SectionOut {
+    pub id: String,
+    pub kind: String,
+    pub variant: String,
+    pub class: String,
+    props: Value,
+    pub cards: Vec<Card>,
+    pub cats: Vec<CategoryLink>,
+    pub more_href: String,
+    pub video_id: Option<String>,
+    pub ends_at: String,
+}
+
+/// A repeated item inside a section (feature, slide, question, …).
+pub struct Item(Value);
+
+impl Item {
+    pub fn t(&self, key: &str) -> String {
+        s(&self.0, key)
+    }
+    pub fn img(&self, key: &str) -> Option<String> {
+        safe_image(&s(&self.0, key))
+    }
+    pub fn href(&self, key: &str) -> String {
+        safe_href(&s(&self.0, key))
+    }
+    pub fn has(&self, key: &str) -> bool {
+        !s(&self.0, key).is_empty()
+    }
+    /// 1..=5 stars (testimonials); 0 when unset.
+    pub fn stars(&self) -> usize {
+        self.0["rating"].as_i64().unwrap_or(0).clamp(0, 5) as usize
+    }
+    pub fn icon(&self) -> String {
+        icon(&s(&self.0, "icon"))
+    }
+}
+
+const ICONS: [&str; 24] = [
+    "truck", "shield", "cash", "star", "clock", "phone", "chat", "pin", "tag", "gift", "heart", "leaf", "sparkle", "return", "award",
+    "users", "percent", "check", "box", "home", "lock", "calendar", "store", "flag",
+];
+
+fn icon(name: &str) -> String {
+    if ICONS.contains(&name) { name } else { "star" }.to_string()
+}
+
+impl SectionOut {
+    pub fn t(&self, key: &str) -> String {
+        s(&self.props, key)
+    }
+    pub fn has(&self, key: &str) -> bool {
+        !s(&self.props, key).is_empty()
+    }
+    /// The prop exists at all (even empty) — distinguishes "cleared" from "never set".
+    pub fn defined(&self, key: &str) -> bool {
+        self.props.get(key).is_some()
+    }
+    pub fn img(&self, key: &str) -> Option<String> {
+        safe_image(&s(&self.props, key))
+    }
+    pub fn href(&self, key: &str) -> String {
+        safe_href(&s(&self.props, key))
+    }
+    pub fn flag(&self, key: &str) -> bool {
+        self.props[key].as_bool().unwrap_or(false)
+    }
+    /// Small whitelisted numbers (columns, overlay strength): clamped to `lo..=hi`.
+    pub fn n(&self, key: &str, default: i64, lo: i64, hi: i64) -> i64 {
+        self.props[key].as_i64().unwrap_or(default).clamp(lo, hi)
+    }
+    pub fn is(&self, variant: &str) -> bool {
+        self.variant == variant
+    }
+    pub fn items(&self) -> Vec<Item> {
+        self.props["items"]
+            .as_array()
+            .map(|a| a.iter().take(24).filter(|v| v.is_object()).cloned().map(Item).collect())
+            .unwrap_or_default()
+    }
+}
+
+/// YouTube video id from a watch / share / shorts / embed URL.
+fn youtube_id(url: &str) -> Option<String> {
+    let url = url.trim();
+    let rest = [
+        "youtu.be/",
+        "youtube.com/watch?v=",
+        "youtube.com/shorts/",
+        "youtube.com/embed/",
+        "youtube-nocookie.com/embed/",
+    ]
+    .iter()
+    .find_map(|p| url.find(p).map(|i| &url[i + p.len()..]))?;
+    let id: String = rest
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect();
+    (id.len() == 11).then_some(id)
+}
+
+/// `YYYY-MM-DDTHH:MM` (local store time) or empty.
+fn safe_datetime(value: &str) -> String {
+    let ok = (16..=19).contains(&value.len()) && value.bytes().all(|b| b.is_ascii_digit() || b == b'-' || b == b':' || b == b'T');
+    if ok {
+        value.to_string()
+    } else {
+        String::new()
+    }
 }
 
 fn s(props: &Value, key: &str) -> String {
@@ -151,32 +222,52 @@ async fn product_cards(
     Ok(rows.iter().map(|p| card(store, p)).collect())
 }
 
-async fn build_sections(tx: &mut db::Tx, store: &Store, layout: &Value) -> AppResult<Vec<SectionView>> {
+async fn build_sections(tx: &mut db::Tx, store: &Store, layout: &Value, preview: bool) -> AppResult<Vec<SectionOut>> {
     let mut out = Vec::new();
     for section in layout["sections"].as_array().cloned().unwrap_or_default() {
-        let props = &section["props"];
-        let view = match section["type"].as_str().unwrap_or_default() {
-            "hero" => SectionView::Hero {
-                title: s(props, "title"),
-                subtitle: s(props, "subtitle"),
-                image: safe_image(&s(props, "image")),
-                cta_label: s(props, "ctaLabel"),
-                cta_href: safe_href(&s(props, "ctaHref")),
-                centered: s(props, "align") == "center",
-            },
-            "categories" => SectionView::Categories {
-                title: s(props, "title"),
-                items: categories(tx, store).await?,
-            },
+        let kind = section["type"].as_str().unwrap_or_default().to_string();
+        let Some(variants) = crate::design::section_variants(&kind) else {
+            continue;
+        };
+        let style = &section["style"];
+        let hidden = style["hidden"].as_bool() == Some(true);
+        if hidden && !preview {
+            continue;
+        }
+        let props = section["props"].clone();
+        // Layouts saved before variants existed: hero `align: center` meant the centered hero.
+        let variant = match section["variant"].as_str().filter(|v| variants.contains(v)) {
+            Some(v) => v.to_string(),
+            None if kind == "hero" && s(&props, "align") == "center" => "centered".into(),
+            None => variants[0].to_string(),
+        };
+        let mut class = crate::design::section_class(style);
+        if hidden {
+            class.push_str(" is-hidden");
+        }
+        let mut sec = SectionOut {
+            id: section["id"].as_str().unwrap_or_default().chars().take(64).collect(),
+            kind,
+            variant,
+            class,
+            cards: Vec::new(),
+            cats: Vec::new(),
+            more_href: "/products".into(),
+            video_id: None,
+            ends_at: String::new(),
+            props,
+        };
+        match sec.kind.as_str() {
+            "categories" => {
+                let limit = sec.n("limit", 12, 1, 24) as usize;
+                sec.cats = categories(tx, store).await?.into_iter().take(limit).collect();
+            }
             "products" => {
-                let limit = props["limit"].as_i64().unwrap_or(8).clamp(1, 24);
-                let category = props["categoryId"].as_str().and_then(|c| Uuid::parse_str(c).ok());
-                let (items, more) = match (s(props, "source").as_str(), category) {
-                    ("category", Some(id)) => (
-                        product_cards(tx, store, " AND p.category_id = $3", "p.created_at DESC", limit, Some(id), None).await?,
-                        "/products".to_string(),
-                    ),
-                    ("sale", _) => (
+                let limit = sec.n("limit", 8, 1, 24);
+                let category = sec.props["categoryId"].as_str().and_then(|c| Uuid::parse_str(c).ok());
+                sec.cards = match (sec.t("source").as_str(), category) {
+                    ("category", Some(id)) => product_cards(tx, store, " AND p.category_id = $3", "p.created_at DESC", limit, Some(id), None).await?,
+                    ("sale", _) => {
                         product_cards(
                             tx,
                             store,
@@ -186,66 +277,28 @@ async fn build_sections(tx: &mut db::Tx, store: &Store, layout: &Value) -> AppRe
                             None,
                             None,
                         )
-                        .await?,
-                        "/products".to_string(),
-                    ),
-                    _ => (
-                        product_cards(tx, store, "", "p.created_at DESC", limit, None, None).await?,
-                        "/products".to_string(),
-                    ),
+                        .await?
+                    }
+                    ("best", _) => {
+                        product_cards(
+                            tx,
+                            store,
+                            "",
+                            "(SELECT coalesce(sum(ol.quantity),0) FROM order_lines ol WHERE ol.store_id = p.store_id AND ol.product_id = p.id) DESC, p.created_at DESC",
+                            limit,
+                            None,
+                            None,
+                        )
+                        .await?
+                    }
+                    _ => product_cards(tx, store, "", "p.created_at DESC", limit, None, None).await?,
                 };
-                SectionView::Products {
-                    title: s(props, "title"),
-                    items,
-                    more_href: more,
-                }
             }
-            "banner" => SectionView::Banner {
-                title: s(props, "title"),
-                text: s(props, "text"),
-                image: safe_image(&s(props, "image")),
-                cta_label: s(props, "ctaLabel"),
-                cta_href: safe_href(&s(props, "ctaHref")),
-            },
-            "features" => SectionView::Features {
-                items: props["items"]
-                    .as_array()
-                    .cloned()
-                    .unwrap_or_default()
-                    .iter()
-                    .take(8)
-                    .map(|i| (s(i, "icon"), s(i, "title"), s(i, "text")))
-                    .collect(),
-            },
-            "testimonials" => SectionView::Testimonials {
-                title: s(props, "title"),
-                items: props["items"]
-                    .as_array()
-                    .cloned()
-                    .unwrap_or_default()
-                    .iter()
-                    .take(12)
-                    .map(|i| (s(i, "name"), s(i, "text")))
-                    .collect(),
-            },
-            "faq" => SectionView::Faq {
-                title: s(props, "title"),
-                items: props["items"]
-                    .as_array()
-                    .cloned()
-                    .unwrap_or_default()
-                    .iter()
-                    .take(20)
-                    .map(|i| (s(i, "q"), s(i, "a")))
-                    .collect(),
-            },
-            "text" => SectionView::Text {
-                title: s(props, "title"),
-                body: s(props, "body"),
-            },
-            _ => continue,
-        };
-        out.push(view);
+            "video" => sec.video_id = youtube_id(&sec.t("url")),
+            "offer" => sec.ends_at = safe_datetime(&sec.t("endsAt")),
+            _ => {}
+        }
+        out.push(sec);
     }
     Ok(out)
 }
@@ -254,8 +307,9 @@ async fn build_sections(tx: &mut db::Tx, store: &Store, layout: &Value) -> AppRe
 #[template(path = "home.html")]
 struct HomePage {
     shell: Shell,
-    sections: Vec<SectionView>,
+    sections: Vec<SectionOut>,
     preview: bool,
+    template_preview: bool,
 }
 
 #[derive(Deserialize)]
@@ -271,26 +325,44 @@ pub async fn home(State(state): State<AppState>, mut parts: Parts, Query(q): Que
     if store.status == "suspended" {
         return Ok(suspended());
     }
-    let preview = q.preview.as_deref() == Some("draft")
+    // `?preview=draft` (the Studio draft) and `?preview=template:<id>` are for managers only.
+    let wanted = q.preview.as_deref().unwrap_or_default();
+    let preview = !wanted.is_empty()
         && Auth::from_request_parts(&mut parts, &state)
             .await
-            .is_ok_and(|auth| auth.role >= Role::Manager);
+            .is_ok_and(|auth| auth.role >= Role::Manager && auth.store.id == store.id);
     let mut tx = db::tenant_tx(&state.pool, store.id).await?;
     let (draft, published): (Value, Option<Value>) = sqlx::query_as("SELECT draft, published FROM storefront_layouts WHERE store_id = $1")
         .bind(store.id)
         .fetch_one(&mut *tx)
         .await?;
-    let layout = if preview {
-        draft
-    } else {
-        published.unwrap_or_else(|| serde_json::json!({ "sections": [] }))
+    let template = wanted
+        .strip_prefix("template:")
+        .filter(|_| preview)
+        .and_then(|id| crate::design::template_layout(id, &store.name));
+    let template_preview = template.is_some();
+    let (layout, theme) = match (preview, template) {
+        (true, Some(layout)) => {
+            let theme = layout["theme"].clone();
+            (layout, Some(theme))
+        }
+        (true, None) if wanted == "draft" => {
+            let theme = draft["theme"].is_object().then(|| draft["theme"].clone());
+            (draft, theme)
+        }
+        _ => (published.unwrap_or_else(|| serde_json::json!({ "sections": [] })), None),
     };
-    let sections = build_sections(&mut tx, &store, &layout).await?;
+    let sections = build_sections(&mut tx, &store, &layout, preview).await?;
     tx.commit().await?;
+    let mut shell = Shell::of(&store);
+    if let Some(theme) = theme {
+        shell.apply_theme(&theme);
+    }
     Ok(render(HomePage {
-        shell: Shell::of(&store),
+        shell,
         sections,
         preview,
+        template_preview,
     }))
 }
 

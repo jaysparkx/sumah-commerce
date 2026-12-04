@@ -5,7 +5,7 @@ mod insights;
 mod money;
 mod orders;
 mod people;
-mod setup;
+pub(crate) mod setup;
 pub mod shop;
 
 use crate::{auth, core_bridge, error::AppError, state::AppState};
@@ -104,6 +104,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/studio/draft", put(setup::save_draft))
         .route("/studio/publish", post(setup::publish))
         .route("/studio/restore", post(setup::restore))
+        .route("/studio/templates", get(setup::templates))
         .route("/activity", get(crate::audit::list));
 
     let v1 = Router::new()
